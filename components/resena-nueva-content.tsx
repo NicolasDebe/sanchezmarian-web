@@ -75,7 +75,7 @@ export function ResenaNuevaContent() {
                 fontWeight: 600,
                 opacity: 0.82,
               }}
-            />
+            />{" "}
             <HeroWords
               text={COPY.h1_accent}
               as="em"

@@ -4,16 +4,15 @@ import { useEffect, useRef, useState } from "react"
 import { fallbacksFor } from "@/lib/home-schema"
 import { fsStyle, type FieldScale, type FieldScaleMap } from "@/lib/text-size"
 
-/** Separa el prefijo numérico del sufijo: "100+" -> { value: "100", suffix: "+" }. */
-function splitNumber(raw: string): { value: string; suffix: string } {
-  const m = raw.match(/^([\d.,\s]*)(.*)$/)
-  if (!m) return { value: raw, suffix: "" }
-  return { value: m[1].trim(), suffix: m[2] }
+/** Pinta los "+" en dorado, estén donde estén: "+10 años", "1 + 4". */
+function withGoldPlus(raw: string) {
+  return raw.split("+").flatMap((part, i) =>
+    i === 0 ? [part] : [<span key={i} className="text-dorado">+</span>, part],
+  )
 }
 
 function StatItem({
   value,
-  suffix,
   label,
   delay,
   numberScale,
@@ -22,7 +21,6 @@ function StatItem({
   labelFkey,
 }: {
   value: string
-  suffix: string
   label: string
   delay: number
   /** Tamaño/fuente del número y del label, ajustables por separado desde /admin. */
@@ -57,16 +55,17 @@ function StatItem({
         transition: `opacity 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
       }}
     >
+      {/* El destacado ahora puede ser una frase ("Acompañamiento a medida"):
+          tamaño contenido para que entre en cuatro columnas sin desbordar. */}
       <p
-        className="font-playfair font-bold text-negro-bordo leading-none text-[calc(2.75rem*var(--text-scale))] sm:text-[calc(4rem*var(--text-scale))] lg:text-[calc(5rem*var(--text-scale))] tabular-nums"
-        {...fsStyle(numberScale, undefined, numberFkey)}
+        className="font-playfair font-bold text-negro-bordo leading-[1.15] tabular-nums text-balance"
+        {...fsStyle(numberScale, { fontSize: "calc(clamp(1.6rem, 2.4vw, 2rem) * var(--text-scale))" }, numberFkey)}
       >
-        {value}
-        <span className="text-dorado">{suffix}</span>
+        {withGoldPlus(value)}
       </p>
       <p
-        className="mt-4 font-mono text-[length:var(--fs-micro)] sm:text-[length:var(--fs-eyebrow)] uppercase tracking-[0.18em] sm:tracking-[0.22em] text-gris-bordo/60"
-        {...fsStyle(labelScale, undefined, labelFkey)}
+        className="mt-3 max-w-[230px] font-sans leading-relaxed text-gris-bordo text-balance"
+        {...fsStyle(labelScale, { fontSize: "var(--fs-caption)" }, labelFkey)}
       >
         {label}
       </p>
@@ -82,15 +81,16 @@ export function Stats({
   scales?: FieldScaleMap
 }) {
   const c = { ...fallbacksFor("stats"), ...content }
-  const stats = [1, 2, 3, 4].map((n) => {
-    const { value, suffix } = splitNumber(c[`stat_${n}_number`] ?? "")
-    return { n, value, suffix, label: c[`stat_${n}_label`] ?? "" }
-  })
+  const stats = [1, 2, 3, 4].map((n) => ({
+    n,
+    value: c[`stat_${n}_number`] ?? "",
+    label: c[`stat_${n}_label`] ?? "",
+  }))
 
   return (
-    <section className="bg-hueso py-24 lg:py-32">
+    <section className="bg-hueso py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="grid grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
             <div key={i} className="relative">
               {i < stats.length - 1 && (
@@ -98,7 +98,6 @@ export function Stats({
               )}
               <StatItem
                 value={stat.value}
-                suffix={stat.suffix}
                 label={stat.label}
                 delay={i * 0.1}
                 numberScale={scales?.[`stats.stat_${stat.n}_number`]}

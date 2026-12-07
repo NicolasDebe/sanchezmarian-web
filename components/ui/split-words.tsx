@@ -1,6 +1,6 @@
 "use client"
 
-import { createElement } from "react"
+import { createElement, Fragment } from "react"
 import { motion, useReducedMotion, type Variants } from "motion/react"
 import { splitTextByWord } from "@/lib/animations"
 
@@ -57,15 +57,17 @@ export function SplitWords({
       viewport: { once: true, margin: "-60px" },
     },
     words.map((w, i) => (
-      <motion.span
-        key={i}
-        aria-hidden
-        variants={word}
-        className="inline-block"
-        style={{ marginRight: "0.25em", willChange: "transform, filter" }}
-      >
-        {w}
-      </motion.span>
+      <Fragment key={i}>
+        {i > 0 ? " " : null}
+        <motion.span
+          aria-hidden
+          variants={word}
+          className="inline-block"
+          style={{ willChange: "transform, filter" }}
+        >
+          {w}
+        </motion.span>
+      </Fragment>
     )),
   )
 }

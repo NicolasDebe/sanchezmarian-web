@@ -1,5 +1,6 @@
 import { Hero } from "@/components/hero"
 import { Stats } from "@/components/stats"
+import { Enfoque } from "@/components/enfoque"
 import { Ideas } from "@/components/ideas"
 import { Clientes } from "@/components/clientes"
 import { HomeServicios } from "@/components/home-servicios"
@@ -15,6 +16,7 @@ import { fallbacksFor as resenasFallbacksFor, RESENAS_PAGE } from "@/lib/resenas
 import { fallbacksFor } from "@/lib/home-schema"
 import { fallbacksFor as serviciosFallbacksFor } from "@/lib/servicios-schema"
 import { globalFallbacksFor } from "@/lib/global-schema"
+import { getGlobalScales } from "@/lib/global-content"
 import { buildMetadata, SITE_URL } from "@/lib/seo"
 import type { Metadata } from "next"
 
@@ -51,6 +53,10 @@ export default async function Home() {
     resenasScales,
     scales,
     serviciosScales,
+    enfoque,
+    clientes,
+    conexionesCopy,
+    globalScales,
   ] = await Promise.all([
     getContentBatch("home", "hero", fallbacksFor("hero")),
     getContentBatch("home", "stats", fallbacksFor("stats")),
@@ -78,6 +84,10 @@ export default async function Home() {
     // La vidriera de servicios espeja /servicios: usa los tamaños de ESA página,
     // así el ajuste que Marian hace en el editor de servicios vale en los dos lados.
     getTextScales("servicios"),
+    getContentBatch("home", "enfoque", fallbacksFor("enfoque")),
+    getContentBatch("home", "clientes", fallbacksFor("clientes")),
+    getContentBatch("global", "conexiones", globalFallbacksFor("conexiones")),
+    getGlobalScales(),
   ])
 
   const social = {
@@ -89,8 +99,9 @@ export default async function Home() {
     <>
       <Hero content={hero} scales={scales} />
       <Stats content={stats} scales={scales} />
+      <Enfoque content={enfoque} scales={scales} />
       <Ideas content={metodo} scales={scales} />
-      <Clientes />
+      <Clientes content={clientes} scales={scales} />
       {/* Newsletter + canal de WhatsApp: montado tras el social proof (logos de
           clientes) para máxima motivación y visibilidad a media página. Reutiliza
           el bloque compartido (mismo copy editable en global/newsletter). */}
@@ -106,7 +117,7 @@ export default async function Home() {
         ctaScale={scales["servicios.cta_label"]}
         scales={serviciosScales}
       />
-      <Conexiones connections={connections} />
+      <Conexiones connections={connections} content={conexionesCopy} scales={globalScales} />
       {/* Reseñas: fondo hueso para mantener la alternancia entre Conexiones
           (arena) y Bio (hueso-oscuro). */}
       <ResenasPreview

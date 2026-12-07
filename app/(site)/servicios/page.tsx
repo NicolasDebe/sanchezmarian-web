@@ -6,6 +6,8 @@ import { getActiveConnections } from "@/lib/connections"
 import { getPublishedTestimonials } from "@/lib/testimonials"
 import { SERVICIOS_SECTIONS } from "@/lib/servicios-schema"
 import { fallbacksFor as resenasFallbacksFor, RESENAS_PAGE } from "@/lib/resenas-schema"
+import { globalFallbacksFor } from "@/lib/global-schema"
+import { getGlobalScales } from "@/lib/global-content"
 import { buildMetadata, SITE_URL } from "@/lib/seo"
 
 export const revalidate = 60
@@ -15,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServiciosPage() {
-  const [content, connections, resenas, resenasCopy, resenasScales, scales] =
+  const [content, connections, resenas, resenasCopy, resenasScales, scales, conexionesCopy, globalScales] =
     await Promise.all([
       getPageContent("servicios", SERVICIOS_SECTIONS),
       getActiveConnections(),
@@ -25,6 +27,8 @@ export default async function ServiciosPage() {
       getContentBatch(RESENAS_PAGE, "preview", resenasFallbacksFor("preview")),
       getTextScales(RESENAS_PAGE),
       getTextScales("servicios"),
+      getContentBatch("global", "conexiones", globalFallbacksFor("conexiones")),
+      getGlobalScales(),
     ])
 
   return (
@@ -36,6 +40,8 @@ export default async function ServiciosPage() {
         resenasCopy={resenasCopy}
         resenasScales={resenasScales}
         scales={scales}
+        conexionesCopy={conexionesCopy}
+        globalScales={globalScales}
       />
       <MobileCtaBar label="Hablemos de tu proyecto" />
     </>

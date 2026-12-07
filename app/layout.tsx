@@ -93,7 +93,9 @@ export async function generateMetadata(): Promise<Metadata> {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Mariana Sánchez",
+  name: "Marian Sánchez",
+  // Nombre legal: se mantiene como alternativo para que Google lo siga asociando.
+  alternateName: "Mariana Sánchez",
   url: BASE_URL,
   jobTitle: "Consultora de comunicación estratégica",
   description:

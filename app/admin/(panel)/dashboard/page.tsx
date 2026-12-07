@@ -115,12 +115,15 @@ export default async function DashboardPage() {
 }
 
 const EDITABLES = [
-  { title: "Home", href: "/admin/edit/home", desc: "Hero, stats, método, bio y llamada final." },
+  { title: "Home", href: "/admin/edit/home", desc: "Hero, métricas, enfoque, método, clientes, bio y cierre." },
   { title: "Servicios", href: "/admin/edit/servicios", desc: "Encabezado y los tres servicios con sus sub-servicios." },
   { title: "Mis valores", href: "/admin/edit/mis-valores", desc: "Hero, historia, pilares y cierre." },
-  { title: "Casos de éxito", href: "/admin/edit/casos-de-exito", desc: "Encabezado y estadísticas." },
+  { title: "Casos de éxito", href: "/admin/edit/casos-de-exito", desc: "Encabezado, estadísticas, estrategia en acción y archivo." },
   { title: "Casos de éxito / Clippings", href: "/admin/clippings", desc: "Apariciones en medios por cliente: cargar, editar y eliminar." },
   { title: "Campañas", href: "/admin/campanas", desc: "Crear, editar y publicar campañas de prensa con fotos." },
+  { title: "Campañas / Textos", href: "/admin/edit/campanas", desc: "Encabezado, cifras y cierre de la página de campañas." },
+  { title: "Blog", href: "/admin/blog", desc: "Escribir, editar y publicar artículos." },
+  { title: "Blog / Textos", href: "/admin/edit/blog", desc: "Nombre y bajada de la página del blog." },
   { title: "Contacto", href: "/admin/edit/contacto", desc: "Hero, datos de contacto y preguntas frecuentes." },
   { title: "Reseñas recibidas", href: "/admin/resenas", desc: "Revisar las reseñas que llegan y decidir cuáles se publican." },
   { title: "Reseñas / Textos", href: "/admin/edit/resenas", desc: "Textos de la página de reseñas y del bloque del home." },

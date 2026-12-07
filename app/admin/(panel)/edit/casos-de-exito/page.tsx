@@ -9,7 +9,7 @@ export default function EditCasosPage() {
       page="casos_de_exito"
       title="Casos de éxito"
       schema={CASOS_SECTIONS}
-      intro="Por ahora se edita el encabezado y las estadísticas. El listado de clientes y sus coberturas se cargará en una próxima etapa."
+      intro="Encabezado, estadísticas, las tres fichas de «Estrategia en acción» y el título del archivo. Las coberturas de cada cliente se cargan desde «Clippings»."
     />
   )
 }

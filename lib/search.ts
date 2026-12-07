@@ -2,7 +2,7 @@
  * Índice del buscador global (lupa del nav).
  *
  * Arma UN array plano de documentos con todo el contenido público del sitio:
- * campañas, gacetillas, reseñas y las páginas institucionales. El filtrado NO
+ * campañas, artículos del blog, gacetillas, reseñas y las páginas. El filtrado NO
  * pasa por acá: se hace en el browser con lib/search-match.ts, así escribir en
  * el buscador es instantáneo y no hay una request por tecla.
  *
@@ -21,6 +21,8 @@
 
 import { supabase } from "@/lib/supabase"
 import { getPublicCampaigns } from "@/lib/campaigns"
+import { getPublishedPosts } from "@/lib/blog"
+import { categoryLabel, formatPostDate } from "@/lib/types/blog"
 import { getClientsWithClippings, clippingYear } from "@/lib/clippings"
 import { getPublishedTestimonials } from "@/lib/testimonials"
 import { findClient } from "@/lib/client-logos"
@@ -29,7 +31,7 @@ import { PAGE_PATHS } from "@/lib/admin-paths"
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
-export type SearchKind = "campana" | "gacetilla" | "resena" | "pagina"
+export type SearchKind = "campana" | "articulo" | "gacetilla" | "resena" | "pagina"
 
 export interface SearchDoc {
   id: string
@@ -49,13 +51,14 @@ export interface SearchDoc {
 
 export const KIND_LABELS: Record<SearchKind, string> = {
   campana: "Campañas",
+  articulo: "Blog",
   gacetilla: "Gacetillas",
   resena: "Reseñas",
   pagina: "Páginas",
 }
 
 /** Orden en que se muestran los grupos de resultados. */
-export const KIND_ORDER: SearchKind[] = ["campana", "gacetilla", "resena", "pagina"]
+export const KIND_ORDER: SearchKind[] = ["campana", "articulo", "gacetilla", "resena", "pagina"]
 
 /**
  * Tope de texto indexado por documento. Alcanza para que el matcher encuentre
@@ -101,6 +104,10 @@ const INDEXED_PAGES: Record<string, { title: string; subtitle: string }> = {
     title: "Reseñas",
     subtitle: "Lo que dicen marcas y periodistas",
   },
+  blog: {
+    title: "Blog",
+    subtitle: "Artículos y análisis",
+  },
 }
 
 // ─── Fuentes ──────────────────────────────────────────────────────────────────
@@ -122,6 +129,20 @@ async function campaignDocs(): Promise<SearchDoc[]> {
   } catch {
     return []
   }
+}
+
+async function blogDocs(): Promise<SearchDoc[]> {
+  // getPublishedPosts nunca tira: sin tabla o sin Supabase devuelve [].
+  const posts = await getPublishedPosts()
+  return posts.map((p) => ({
+    id: `articulo-${p.id}`,
+    kind: "articulo" as const,
+    title: p.title,
+    subtitle: categoryLabel(p.category),
+    body: clamp(`${p.excerpt} ${htmlToPlainText(p.content)}`),
+    href: `/blog/${p.slug}`,
+    meta: formatPostDate(p.published_at),
+  }))
 }
 
 async function clippingDocs(): Promise<SearchDoc[]> {
@@ -213,15 +234,16 @@ async function pageDocs(): Promise<SearchDoc[]> {
 // ─── Índice completo ──────────────────────────────────────────────────────────
 
 /**
- * Todo el contenido público, listo para serializar. Las cuatro fuentes van en
- * paralelo y son independientes: si una falla, las otras tres siguen.
+ * Todo el contenido público, listo para serializar. Las fuentes van en paralelo
+ * y son independientes: si una falla, las demás siguen.
  */
 export async function buildSearchIndex(): Promise<SearchDoc[]> {
-  const [campanas, gacetillas, resenas, paginas] = await Promise.all([
+  const [campanas, articulos, gacetillas, resenas, paginas] = await Promise.all([
     campaignDocs(),
+    blogDocs(),
     clippingDocs(),
     testimonialDocs(),
     pageDocs(),
   ])
-  return [...campanas, ...gacetillas, ...resenas, ...paginas]
+  return [...campanas, ...articulos, ...gacetillas, ...resenas, ...paginas]
 }

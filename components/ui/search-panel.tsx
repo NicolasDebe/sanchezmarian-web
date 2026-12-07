@@ -66,6 +66,7 @@ async function loadIndex(): Promise<IndexedDoc[]> {
 /** Atajos del estado vacío: adónde va la gente cuando no sabe qué buscar. */
 const SHORTCUTS: { label: string; href: string }[] = [
   { label: "Campañas", href: "/campanas" },
+  { label: "Blog", href: "/blog" },
   { label: "Casos de éxito", href: "/casos-de-exito" },
   { label: "Servicios", href: "/servicios" },
   { label: "Mis valores", href: "/mis-valores" },

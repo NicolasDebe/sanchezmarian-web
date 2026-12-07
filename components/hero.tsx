@@ -70,8 +70,8 @@ function HeroMobile({ c, scales }: { c: Record<string, string>; scales?: FieldSc
             top: "50%",
             left: "24px",
             transform: "translateY(-50%)",
-            maxWidth: "55%",
-            fontSize: "calc(clamp(2rem, 8.5vw, 2.8rem) * var(--text-scale))",
+            maxWidth: "46%",
+            fontSize: "calc(clamp(1.25rem, 5.9vw, 2.4rem) * var(--text-scale))",
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
             textShadow: "0 1px 2px rgba(254, 252, 239, 0.6)",
@@ -92,30 +92,32 @@ function HeroMobile({ c, scales }: { c: Record<string, string>; scales?: FieldSc
         {/* Pill ubicación */}
         <motion.div {...satellite(0)}>
           <span
-            className="inline-flex items-center gap-2 rounded-full border border-bordo/20 bg-bordo/5 font-mono uppercase text-bordo"
+            className="inline-flex items-center gap-2 rounded-2xl border border-bordo/20 bg-bordo/5 font-mono uppercase text-bordo"
             {...fsStyle(scales?.["hero.location_tag"], {
               fontSize: "var(--fs-eyebrow)",
               letterSpacing: "0.14em",
               padding: "8px 14px",
             }, "hero.location_tag")}
           >
-            <MapPin size={12} aria-hidden />
+            <MapPin size={12} className="shrink-0" aria-hidden />
             {c.location_tag}
           </span>
         </motion.div>
 
-        {/* Eyebrow */}
-        <motion.p
-          {...satellite(0.08)}
-          className="font-mono uppercase text-gris-bordo"
-          {...fsStyle(scales?.["hero.eyebrow"], {
-            fontSize: "var(--fs-eyebrow)",
-            letterSpacing: "0.16em",
-            margin: 0,
-          }, "hero.eyebrow")}
-        >
-          {c.eyebrow}
-        </motion.p>
+        {/* Eyebrow (opcional) */}
+        {c.eyebrow?.trim() ? (
+          <motion.p
+            {...satellite(0.08)}
+            className="font-mono uppercase text-gris-bordo"
+            {...fsStyle(scales?.["hero.eyebrow"], {
+              fontSize: "var(--fs-eyebrow)",
+              letterSpacing: "0.16em",
+              margin: 0,
+            }, "hero.eyebrow")}
+          >
+            {c.eyebrow}
+          </motion.p>
+        ) : null}
 
         {/* Subtitle (RichText con los 4 párrafos) — color gris-bordo sobre hueso */}
         <motion.div
@@ -216,7 +218,7 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
             {/* PILL GEOLOCALIZACIÓN — solo en el hero del home */}
             <motion.div
               {...satellite(0)}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-6"
+              className="inline-flex items-center gap-2 rounded-2xl px-4 py-2 mb-6"
               style={{
                 background: "rgba(254,252,239,0.10)",
                 backdropFilter: "blur(4px)",
@@ -224,7 +226,7 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
                 border: "1px solid rgba(254,252,239,0.20)",
               }}
             >
-              <MapPin size={14} strokeWidth={1.5} style={{ color: "#FEFCEF" }} />
+              <MapPin size={14} strokeWidth={1.5} className="shrink-0" style={{ color: "#FEFCEF" }} />
               <span
                 {...fsStyle(scales?.["hero.location_tag"], {
                   fontFamily: "var(--font-dm-mono), monospace",
@@ -238,23 +240,25 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
               </span>
             </motion.div>
 
-            {/* EYEBROW */}
-            <motion.p
-              {...satellite(0.08)}
-              {...fsStyle(scales?.["hero.eyebrow"], {
-                fontFamily: "var(--font-dm-mono), monospace",
-                fontSize: "var(--fs-eyebrow)",
-                letterSpacing: "0.15em",
-                textTransform: "uppercase",
-                color: "rgba(254,252,239,0.65)",
-                marginBottom: "20px",
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-              }, "hero.eyebrow")}
-            >
-              {c.eyebrow}
-            </motion.p>
+            {/* EYEBROW (opcional) */}
+            {c.eyebrow?.trim() ? (
+              <motion.p
+                {...satellite(0.08)}
+                {...fsStyle(scales?.["hero.eyebrow"], {
+                  fontFamily: "var(--font-dm-mono), monospace",
+                  fontSize: "var(--fs-eyebrow)",
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase",
+                  color: "rgba(254,252,239,0.65)",
+                  marginBottom: "20px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }, "hero.eyebrow")}
+              >
+                {c.eyebrow}
+              </motion.p>
+            ) : null}
 
             {/* H1 */}
             <HeroWords
@@ -266,7 +270,7 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
                 color: "#FEFCEF",
                 fontWeight: 700,
                 margin: "0 0 20px",
-                fontSize: "calc(clamp(2rem, 5vw, 4rem) * var(--text-scale))",
+                fontSize: "calc(clamp(2rem, 3.8vw, 3.25rem) * var(--text-scale))",
                 letterSpacing: "-0.02em",
               }, "hero.h1")}
             />

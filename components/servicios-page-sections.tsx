@@ -224,7 +224,7 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
               className="font-playfair font-bold text-negro-bordo"
               {...fsStyle(scales?.[`pilares.pilar_${p.n}_title`], { fontSize: "calc(24px * var(--text-scale))", lineHeight: 1.2, marginBottom: 16 }, `pilares.pilar_${p.n}_title`)}
             >
-              {p.title}
+              {`0${p.n} · ${p.title}`}
             </p>
             <DashList items={p.items} scale={scales?.[`pilares.pilar_${p.n}_items`]} fkey={`pilares.pilar_${p.n}_items`} />
           </ServiceFeatureCard>
@@ -232,14 +232,13 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
       </div>
 
       {/* La nota final (intro_note) es la bisagra hacia el catálogo. */}
-      {c.intro_note?.trim() && (
-        <p
-          className="font-sans italic text-gris-bordo text-center"
-          {...fsStyle(scales?.["pilares.intro_note"], { fontSize: "var(--fs-body)", lineHeight: 1.75, maxWidth: 720, margin: "56px auto 0" }, "pilares.intro_note")}
-        >
-          {c.intro_note}
-        </p>
-      )}
+      <RichText
+        html={c.intro_note}
+        className="rich-inline font-sans italic text-gris-bordo text-center"
+        style={{ fontSize: "var(--fs-body)", lineHeight: 1.75, maxWidth: 720, margin: "56px auto 0" }}
+        scale={scales?.["pilares.intro_note"]}
+        fkey="pilares.intro_note"
+      />
     </Section>
   )
 }
@@ -347,7 +346,7 @@ function Bloque03({ c, scales }: { c: Record<string, string>; scales?: FieldScal
 
       {c.closing?.trim() && (
         <p
-          className="mt-7 font-sans text-gris-bordo"
+          className="mt-7 font-sans italic text-gris-bordo"
           {...fsStyle(scales?.["servicio_03.closing"], { fontSize: "var(--fs-body-lg)", lineHeight: "var(--lh-relaxed)", maxWidth: 820 }, "servicio_03.closing")}
         >
           {c.closing}
@@ -402,19 +401,25 @@ function FinalCTA({ c, scales }: { c: Record<string, string>; scales?: FieldScal
         className="mx-auto flex flex-col items-center"
         style={{ maxWidth: 640 }}
       >
-        <p
-          className="font-mono uppercase text-hueso/70"
-          {...fsStyle(scales?.["cta.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.2em" }, "cta.eyebrow")}
-        >
-          {c.eyebrow}
-        </p>
+        {c.eyebrow?.trim() ? (
+          <p
+            className="font-mono uppercase text-hueso/70"
+            {...fsStyle(scales?.["cta.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.2em" }, "cta.eyebrow")}
+          >
+            {c.eyebrow}
+          </p>
+        ) : null}
         <div className="bg-dorado" style={{ width: 40, height: 1, margin: "16px auto 24px" }} />
         <h2 className="font-playfair font-bold text-hueso" {...fsStyle(scales?.["cta.title"], { fontSize: "var(--fs-h1)", lineHeight: "var(--lh-tight)", letterSpacing: "-0.02em" }, "cta.title")}>
           {c.title}
         </h2>
-        <p className="mt-6 font-sans text-hueso/80" {...fsStyle(scales?.["cta.description"], { fontSize: "var(--fs-lead)", lineHeight: "var(--lh-relaxed)", maxWidth: 520 }, "cta.description")}>
-          {c.description}
-        </p>
+        <RichText
+          html={c.description}
+          className="rich-inline mt-6 font-sans text-hueso/80"
+          style={{ fontSize: "var(--fs-lead)", lineHeight: "var(--lh-relaxed)", maxWidth: 520 }}
+          scale={scales?.["cta.description"]}
+          fkey="cta.description"
+        />
         <Link
           href="/#contacto"
           className="group mt-10 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-hueso px-8 py-4 font-sans font-semibold text-bordo transition-all hover:bg-hueso-oscuro active:scale-[0.98]"
@@ -439,6 +444,8 @@ export function ServiciosPageSections({
   resenasCopy,
   resenasScales,
   scales,
+  conexionesCopy,
+  globalScales,
 }: {
   content?: {
     hero?: Record<string, string>
@@ -457,6 +464,10 @@ export function ServiciosPageSections({
   /** Tamaños/fuentes por campo de la página "resenas". */
   resenasScales?: FieldScaleMap
   scales?: FieldScaleMap
+  /** Encabezado del bloque Conexiones (global/conexiones). */
+  conexionesCopy?: Record<string, string>
+  /** Tamaños/fuentes de page="global". */
+  globalScales?: FieldScaleMap
 }) {
   const hero = { ...fallbacksFor("hero"), ...content?.hero }
   const pilares = { ...fallbacksFor("pilares"), ...content?.pilares }
@@ -475,7 +486,7 @@ export function ServiciosPageSections({
       <Bloque03 c={s3} scales={scales} />
       <Bloque04 c={s4} scales={scales} />
       {/* Conexiones al fondo (fondo hueso: Bloque04 arena → hueso → CTA bordó). */}
-      <Conexiones connections={connections} bg="bg-hueso" />
+      <Conexiones connections={connections} bg="bg-hueso" content={conexionesCopy} scales={globalScales} />
       {/* Reseñas: hueso-oscuro para no repetir el hueso de Conexiones antes
           del CTA bordó. */}
       <ResenasPreview

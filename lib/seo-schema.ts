@@ -72,6 +72,14 @@ export const SEO_SECTIONS: SectionDef[] = [
     ),
   },
   {
+    section: "blog",
+    title: "Blog",
+    fields: seoFields(
+      "Blog — Marian Sánchez",
+      "Artículos y análisis sobre comunicación estratégica, prensa, vocería ejecutiva y reputación para empresas, líderes e instituciones.",
+    ),
+  },
+  {
     section: "resenas",
     title: "Reseñas",
     fields: seoFields(

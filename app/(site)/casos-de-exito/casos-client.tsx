@@ -1,11 +1,10 @@
 "use client"
 
-import React, { useState, useMemo } from "react"
+import React, { useState } from "react"
 import Image from "next/image"
 import { motion, AnimatePresence } from "motion/react"
 import Link from "next/link"
 import { ArrowRight, ChevronDown, Headphones } from "lucide-react"
-import { CLIPPINGS } from "@/data/clippings"
 import { AudioPlayer } from "@/components/audio-player"
 import {
   SCOPE_LABELS,
@@ -19,16 +18,9 @@ import { HeroWords, heroNextLineDelay, heroSatelliteDelay, useHeroSatellite } fr
 import { MotionLink } from "@/components/ui/motion-link"
 import { RichText } from "@/components/ui/RichText"
 import { TextureOverlay } from "@/components/ui/texture-overlay"
-import { DestacadasRotativo } from "@/components/destacadas-rotativo"
+import { EstrategiaEnAccion } from "@/components/estrategia-en-accion"
 import { fallbacksFor } from "@/lib/casos-schema"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
-
-// 12 apariciones rotativas — 4 grupos × 3 cards
-// Grupo 1: La Nación · Vatican News · Los Andes (Notarial)
-// Grupo 2: Clarín · Los Andes (Vendimia Martín Fierro) · Canal 9 (Notarial)
-// Grupo 3: Los Andes Cosquín · El Sol (Meneo) · Constructiva Online
-// Grupo 4: MDZ Online (Vendimia) · Canal 9 Cada Tarde (Meneo) · Infobae
-const ROTATIVO_IDS = [1, 10, 25, 2, 35, 28, 44, 49, 30, 36, 53, 9] as const
 
 const FORMAT_BORDER: Record<string, string> = {
   Digital:   "var(--color-bordo)",
@@ -532,7 +524,12 @@ export function CasosClient({
   clientsData,
   scales,
 }: {
-  content?: { hero?: Record<string, string>; stats?: Record<string, string> }
+  content?: {
+    hero?: Record<string, string>
+    stats?: Record<string, string>
+    estrategia?: Record<string, string>
+    archivo?: Record<string, string>
+  }
   clientsData: ClientWithClippings[]
   scales?: FieldScaleMap
 }) {
@@ -556,11 +553,10 @@ export function CasosClient({
     n: statsContent[`stat_${n}_number`] ?? "",
     label: statsContent[`stat_${n}_label`] ?? "",
   }))
-  // El primer cliente arranca expandido por default (el resto colapsado), para
-  // que la sección no se vea vacía y se entienda el patrón de acordeón.
-  const [openClients, setOpenClients] = useState<Set<string>>(
-    () => new Set(clientsData[0] ? [clientsData[0].client.slug] : []),
-  )
+  // Todos los clientes arrancan cerrados: con uno abierto (a veces más de cien
+  // notas) la página se volvía un scroll interminable.
+  const [openClients, setOpenClients] = useState<Set<string>>(() => new Set())
+  const archivo = { ...fallbacksFor("archivo"), ...content?.archivo }
   const allExpanded = openClients.size === clientsData.length
 
   const handleIndexClick = (slug: string) => {
@@ -589,12 +585,6 @@ export function CasosClient({
       setOpenClients(new Set(clientsData.map(({ client }) => client.slug)))
     }
   }
-
-  // Las destacadas del carrusel son una curaduría fija (ids de data/clippings.ts).
-  const rotativo = useMemo(
-    () => ROTATIVO_IDS.map((id) => CLIPPINGS.find((c) => c.id === id)!),
-    []
-  )
 
   return (
     <>
@@ -630,7 +620,7 @@ export function CasosClient({
                 maxWidth: 700,
               }, "hero.h1_pre")}
             >
-              <HeroWords text={hero.h1_pre} as="span" ariaHidden style={{ display: "block" }} />
+              <HeroWords text={hero.h1_pre} as="span" ariaHidden style={{ display: "block" }} />{" "}
               <HeroWords
                 text={hero.h1_accent}
                 as="em"
@@ -654,66 +644,31 @@ export function CasosClient({
             </motion.div>
           </div>
 
-          {/* Stats — desktop */}
+          {/* Métricas: un solo bloque responsive (antes había una copia para
+              escritorio y otra para celular, y en el HTML salían dos veces). */}
           <motion.div
             variants={statsStagger}
             initial="hidden"
             animate="visible"
-            className="hidden sm:flex items-center gap-0 mt-[60px]"
+            className="mt-[60px] grid grid-cols-2 gap-8 sm:flex sm:gap-0"
           >
             {STATS.map((s, i) => (
-              <motion.div key={s.idx} variants={revealCard} className="flex items-center">
-                {i > 0 && (
-                  <div
-                    className="self-stretch mx-8"
-                    style={{ width: 1, background: "rgba(201,168,130,0.3)" }}
-                  />
-                )}
-                <div>
-                  <p
-                    className="font-playfair leading-none"
-                    {...fsStyle(scales?.[`stats.stat_${s.idx}_number`], {
-                      fontSize: "calc(48px * var(--text-scale))",
-                      color: "var(--color-bordo)",
-                    }, `stats.stat_${s.idx}_number`)}
-                  >
-                    {s.n}
-                  </p>
-                  <p
-                    className="font-mono uppercase mt-2"
-                    {...fsStyle(scales?.[`stats.stat_${s.idx}_label`], {
-                      color: "var(--color-gris-bordo)",
-                      letterSpacing: "0.12em",
-                      fontSize: "var(--fs-eyebrow)",
-                    }, `stats.stat_${s.idx}_label`)}
-                  >
-                    {s.label}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Stats — mobile */}
-          <motion.div
-            variants={statsStagger}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-2 gap-8 mt-[60px] sm:hidden"
-          >
-            {STATS.map((s) => (
-              <motion.div key={s.idx} variants={revealCard}>
+              <motion.div
+                key={s.idx}
+                variants={revealCard}
+                className={i > 0 ? "sm:ml-8 sm:border-l sm:border-dorado/30 sm:pl-8" : ""}
+              >
                 <p
                   className="font-playfair leading-none"
                   {...fsStyle(scales?.[`stats.stat_${s.idx}_number`], {
-                    fontSize: "calc(36px * var(--text-scale))",
+                    fontSize: "calc(clamp(36px, 4vw, 48px) * var(--text-scale))",
                     color: "var(--color-bordo)",
                   }, `stats.stat_${s.idx}_number`)}
                 >
                   {s.n}
                 </p>
                 <p
-                  className="font-mono uppercase mt-2"
+                  className="font-mono uppercase mt-2 sm:max-w-[220px]"
                   {...fsStyle(scales?.[`stats.stat_${s.idx}_label`], {
                     color: "var(--color-gris-bordo)",
                     letterSpacing: "0.12em",
@@ -729,46 +684,39 @@ export function CasosClient({
         </div>
       </section>
 
-      {/* ── BLOQUE 2 — APARICIONES DESTACADAS (rotativo) ─────────────────── */}
-      <section className="bg-bordo" style={{ paddingTop: 100, paddingBottom: 100 }}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <motion.p
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
-            className="font-mono uppercase mb-10"
-            style={{ fontSize: "var(--fs-micro)", letterSpacing: "0.2em", color: "rgba(254,252,239,0.5)" }}
-          >
-            Coberturas destacadas
-          </motion.p>
-          <DestacadasRotativo apariciones={rotativo} />
-        </div>
-      </section>
+      {/* ── BLOQUE 2 — ESTRATEGIA EN ACCIÓN (3 casos) ─────────────────────── */}
+      <EstrategiaEnAccion content={content?.estrategia} scales={scales} />
 
       {/* ── BLOQUE 3 — HISTORIAL DE APARICIONES ───────────────────────────── */}
       <section className="bg-hueso-oscuro" style={{ paddingTop: 100, paddingBottom: 100 }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
           {/* Header + toggle all */}
-          <div className="flex items-end justify-between gap-4 mb-10">
+          <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <motion.div
               variants={fadeUpStagger}
               initial="hidden"
               whileInView="visible"
               viewport={viewportOnce}
             >
-              <motion.p
+              <motion.h2
                 variants={fadeUp}
-                className="font-mono uppercase"
-                style={{ fontSize: "var(--fs-micro)", letterSpacing: "0.2em", color: "var(--color-bordo)" }}
+                className="font-playfair font-bold text-negro-bordo"
+                {...fsStyle(scales?.["archivo.title"], { fontSize: "var(--fs-h2)", lineHeight: "var(--lh-tight)" }, "archivo.title")}
               >
-                Historial de cobertura
-              </motion.p>
+                {archivo.title}
+              </motion.h2>
               <motion.div
                 variants={fadeUp}
-                style={{ width: 40, height: 1, background: "var(--color-dorado)", margin: "16px 0 0" }}
+                style={{ width: 40, height: 1, background: "var(--color-dorado)", margin: "16px 0" }}
               />
+              <motion.p
+                variants={fadeUp}
+                className="max-w-[560px] font-sans text-gris-bordo"
+                {...fsStyle(scales?.["archivo.description"], { fontSize: "var(--fs-body)", lineHeight: "var(--lh-relaxed)" }, "archivo.description")}
+              >
+                {archivo.description}
+              </motion.p>
             </motion.div>
 
             <ToggleAllButton allExpanded={allExpanded} onToggle={handleToggleAll} />

@@ -19,6 +19,8 @@ import { CONTACTO_SECTIONS } from "../lib/contacto-schema"
 import { RESENAS_SECTIONS, RESENAS_PAGE } from "../lib/resenas-schema"
 import { GLOBAL_SECTIONS, GLOBAL_PAGE } from "../lib/global-schema"
 import { SEO_SECTIONS, SEO_PAGE } from "../lib/seo-schema"
+import { CAMPANAS_SECTIONS, CAMPANAS_PAGE } from "../lib/campanas-schema"
+import { BLOG_SECTIONS, BLOG_PAGE } from "../lib/blog-schema"
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") })
 
@@ -35,6 +37,8 @@ const PAGES: { page: string; sections: SectionDef[] }[] = [
   { page: "casos_de_exito", sections: CASOS_SECTIONS },
   { page: "contacto", sections: CONTACTO_SECTIONS },
   { page: RESENAS_PAGE, sections: RESENAS_SECTIONS },
+  { page: CAMPANAS_PAGE, sections: CAMPANAS_SECTIONS },
+  { page: BLOG_PAGE, sections: BLOG_SECTIONS },
   { page: GLOBAL_PAGE, sections: GLOBAL_SECTIONS },
   { page: SEO_PAGE, sections: SEO_SECTIONS },
 ]

@@ -143,19 +143,19 @@ async function main() {
 
   // El filtro funciona sin recargar
   const antes = await page.locator("article").count()
-  await page.getByRole("button", { name: /Periodistas/ }).click()
+  await page.getByRole("button", { name: /Medios y Periodismo/ }).click()
   await page.waitForTimeout(500)
   const despues = await page.locator("article").count()
   check("filtrar reduce la lista", despues > 0 && despues < antes, `${antes} → ${despues}`)
   // Por la ETIQUETA, no por el texto de la tarjeta: la palabra "marca" aparece
   // dentro del cuerpo de alguna reseña y daría un falso positivo.
   check(
-    "filtrando por periodistas no queda ninguna etiqueta 'Marca'",
-    (await page.getByText("Marca", { exact: true }).count()) === 0,
+    "filtrando por periodistas no queda ninguna etiqueta de empresas",
+    (await page.locator("article").getByText("Empresas e Instituciones", { exact: true }).count()) === 0,
   )
   check(
-    "y todas las visibles llevan la etiqueta 'Periodista'",
-    (await page.getByText("Periodista", { exact: true }).count()) === despues,
+    "y todas las visibles llevan la etiqueta 'Medios y Periodismo'",
+    (await page.locator("article").getByText("Medios y Periodismo", { exact: true }).count()) === despues,
   )
   check("no hubo recarga (sigue en la misma URL)", page.url().includes("n=8"))
 
@@ -166,7 +166,7 @@ async function main() {
   check("linkea a /resenas/nueva", html0.includes('href="/resenas/nueva"'))
   check("no muestra promedio ni chips", !html0.includes("Promedio sobre") && !html0.includes("Filtrar reseñas"))
 
-  // El botón para dejar una reseña, en el encabezado. /resenas es el link que
+  // El botón para dejar una reseña, al pie de la lista. /resenas es el link que
   // se le pasa a un cliente para que reseñe: si el botón desaparece al
   // publicarse la primera reseña, la página deja de servir para lo que se usa.
   // Pasó exactamente eso hasta el 2026-09-10 (solo existía en el estado vacío).

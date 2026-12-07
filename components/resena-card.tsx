@@ -1,4 +1,5 @@
 import { StarRating } from "@/components/star-rating"
+import { REVIEWER_TYPE_PUBLIC_LABELS } from "@/lib/testimonials-labels"
 import type { PublicTestimonial } from "@/lib/testimonials"
 
 /**
@@ -43,10 +44,10 @@ function TypeBadge({ type }: { type: PublicTestimonial["reviewer_type"] }) {
       className={`${MONO_MICRO} shrink-0 rounded-full px-2.5 py-1 leading-none ${
         isPeriodista
           ? "border border-bordo/50 bg-transparent text-bordo"
-          : "text-gris-bordo/55"
+          : "!px-0 text-gris-bordo/55"
       }`}
     >
-      {isPeriodista ? "Periodista" : "Marca"}
+      {REVIEWER_TYPE_PUBLIC_LABELS[type]}
     </span>
   )
 }
@@ -57,7 +58,7 @@ export function ResenaCard({ resena }: { resena: PublicTestimonial }) {
   return (
     <article className="flex h-full flex-col rounded-2xl border border-gris-bordo/12 bg-arena p-6 sm:p-8">
       {/* Estrellas arriba de todo; la etiqueta de tipo en la esquina opuesta. */}
-      <header className="mb-5 flex items-start justify-between gap-3">
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
         <StarRating rating={resena.rating} size={17} />
         <TypeBadge type={resena.reviewer_type} />
       </header>

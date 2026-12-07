@@ -82,7 +82,7 @@ function ContactoHero({ c, scales }: { c: Record<string, string>; scales?: Field
             as="span"
             ariaHidden
             style={{ display: "block", fontSize: "calc(clamp(1.3rem, 2.5vw, 2rem) * var(--text-scale))", fontWeight: 600, opacity: 0.82 }}
-          />
+          />{" "}
           <HeroWords
             text={c.h1_accent}
             as="em"

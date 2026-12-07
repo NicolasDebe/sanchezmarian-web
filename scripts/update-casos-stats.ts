@@ -1,6 +1,8 @@
 /**
- * Recalcula los contadores del hero de /casos-de-exito y la meta description
- * con los números reales de la base.
+ * Recalcula los tres primeros contadores del hero de /casos-de-exito con los
+ * números reales de la base. La cuarta métrica ("+12 empresas, instituciones y
+ * referentes acompañados") y la meta description son texto aprobado por Marian:
+ * se editan desde /admin y este script no las toca.
  *
  *   npx tsx scripts/update-casos-stats.ts           → muestra los números (no escribe)
  *   npx tsx scripts/update-casos-stats.ts --apply   → los guarda en content_blocks
@@ -9,7 +11,6 @@
  * - medios distintos: dominios normalizados (sin www./amp./m., .com.ar = .com),
  *   sin contar plataformas (YouTube, Spotify, redes).
  * - formatos cubiertos: valores distintos de `format`.
- * - marcas activas: clientes activos con al menos un clipping.
  *
  * Igual que el editor de /admin: respalda el valor viejo en content_versions
  * (así "Deshacer último cambio" lo puede restaurar) y sube `version`.
@@ -57,19 +58,11 @@ async function main() {
   const total = live.length
   const media = new Set(live.map((r) => mediaKey(r.url)).filter(Boolean)).size
   const formats = new Set(live.map((r) => r.format)).size
-  const brands = new Set(live.map((r) => r.client_id)).size
 
   const updates: [string, string, string, string][] = [
     ["casos_de_exito", "stats", "stat_1_number", String(total)],
     ["casos_de_exito", "stats", "stat_2_number", String(media)],
     ["casos_de_exito", "stats", "stat_3_number", String(formats)],
-    ["casos_de_exito", "stats", "stat_4_number", String(brands)],
-    [
-      "seo",
-      "casos_de_exito",
-      "description",
-      `${total} coberturas en ${media} medios locales, nacionales e internacionales. La Nación, Clarín, Infobae, Vatican News, Los Andes y más. Resultados reales para marcas reales.`,
-    ],
   ]
 
   for (const [page, section, field, value] of updates) {
@@ -99,7 +92,7 @@ async function main() {
         field,
         value,
         value_long: null,
-        field_type: field === "description" ? "longtext" : "text",
+        field_type: "text",
         version: (old?.version ?? 0) + 1,
         updated_at: new Date().toISOString(),
       },

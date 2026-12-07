@@ -13,6 +13,8 @@ export const PAGE_PATHS: Record<string, string> = {
   casos_de_exito: "/casos-de-exito",
   contacto: "/contacto",
   resenas: "/resenas",
+  campanas: "/campanas",
+  blog: "/blog",
   global: "/",
   seo: "/",
 }

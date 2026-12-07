@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties } from "react"
+import { Fragment, type CSSProperties } from "react"
 import { motion, useReducedMotion, type Variants } from "motion/react"
 import { splitTextByWord, EASE_EXPO as EASE } from "@/lib/animations"
 
@@ -87,16 +87,21 @@ export function HeroWords({
       style={style}
       data-fkey={dataFkey}
     >
+      {/* El espacio entre palabras es un carácter REAL (no margin): sin él el
+          texto del HTML sale pegado ("Comunicaresconectar") para Google y al
+          copiar y pegar, aunque en pantalla se vea bien. */}
       {words.map((w, i) => (
-        <motion.span
-          key={i}
-          aria-hidden
-          variants={wordVariants(reduced)}
-          className="inline-block"
-          style={{ marginRight: "0.25em", willChange: "transform, filter" }}
-        >
-          {w}
-        </motion.span>
+        <Fragment key={i}>
+          {i > 0 ? " " : null}
+          <motion.span
+            aria-hidden
+            variants={wordVariants(reduced)}
+            className="inline-block"
+            style={{ willChange: "transform, filter" }}
+          >
+            {w}
+          </motion.span>
+        </Fragment>
       ))}
     </MotionTag>
   )

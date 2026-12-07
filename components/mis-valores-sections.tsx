@@ -82,7 +82,7 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
               as="span"
               ariaHidden
               style={{ display: "block", fontSize: "calc(clamp(1.3rem, 3vw, 2.2rem) * var(--text-scale))", fontWeight: 600, opacity: 0.88 }}
-            />
+            />{" "}
             <HeroWords
               text={c.h1_accent}
               as="em"
@@ -115,7 +115,8 @@ function BioSection({ c, scales }: { c: Record<string, string>; scales?: FieldSc
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
             {...fsStyle(scales?.["bio.paragraph_1_pre"], undefined, "bio.paragraph_1_pre")}
           >
-            {c.paragraph_1_pre}{" "}{c.paragraph_1_accent}
+            {c.paragraph_1_pre}{" "}
+            <em className="italic text-bordo">{c.paragraph_1_accent}</em>
           </motion.p>
 
           <motion.div

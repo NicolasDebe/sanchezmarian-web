@@ -18,3 +18,5 @@
     sobre fondo hueso, van pill + eyebrow + subtitle + CTAs. El subtitle
     mobile es color gris-bordo (NO hueso, que era para overlay oscuro).
   El subtitle admite varios párrafos hasta ~1500 chars.
+  El eyebrow del hero es opcional (vacío = no se muestra). El H1 mobile va
+  limitado a 46% del ancho: más ancho tapa a Marian en la foto.

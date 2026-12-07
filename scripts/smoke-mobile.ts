@@ -9,7 +9,7 @@
 import { chromium } from "playwright-core"
 
 const BASE = "http://localhost:3000"
-const PAGES = ["/", "/servicios", "/mis-valores", "/casos-de-exito", "/campanas", "/contacto"]
+const PAGES = ["/", "/servicios", "/mis-valores", "/casos-de-exito", "/campanas", "/blog", "/contacto"]
 const VIEWPORTS = [
   { name: "360", width: 360, height: 780 },
   { name: "375", width: 375, height: 812 },

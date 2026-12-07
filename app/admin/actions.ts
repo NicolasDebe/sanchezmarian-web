@@ -16,6 +16,9 @@ import { CASOS_SECTIONS } from "@/lib/casos-schema"
 import { CONTACTO_SECTIONS } from "@/lib/contacto-schema"
 import { GLOBAL_SECTIONS } from "@/lib/global-schema"
 import { SEO_SECTIONS } from "@/lib/seo-schema"
+import { RESENAS_SECTIONS } from "@/lib/resenas-schema"
+import { CAMPANAS_SECTIONS } from "@/lib/campanas-schema"
+import { BLOG_SECTIONS } from "@/lib/blog-schema"
 
 const PAGE_DEFAULT = "home"
 
@@ -28,6 +31,9 @@ const SCHEMAS: Record<string, SectionDef[]> = {
   contacto: CONTACTO_SECTIONS,
   global: GLOBAL_SECTIONS,
   seo: SEO_SECTIONS,
+  resenas: RESENAS_SECTIONS,
+  campanas: CAMPANAS_SECTIONS,
+  blog: BLOG_SECTIONS,
 }
 
 /** ¿Este campo usa texto enriquecido (longtext con HTML)? */

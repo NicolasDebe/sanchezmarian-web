@@ -1,4 +1,6 @@
 import type { Connection } from "@/lib/connections"
+import { globalFallbacksFor } from "@/lib/global-schema"
+import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 
 /**
  * Sección CONEXIONES — alianzas/disciplinas con las que se ejecuta cada
@@ -13,11 +15,18 @@ import type { Connection } from "@/lib/connections"
 export function Conexiones({
   connections,
   bg = "bg-arena",
+  content,
+  scales,
 }: {
   connections: Pick<Connection, "id" | "label">[]
   bg?: string
+  /** Encabezado editable (global/conexiones). */
+  content?: Record<string, string>
+  /** Tamaños/fuentes de page="global". */
+  scales?: FieldScaleMap
 }) {
   if (connections.length === 0) return null
+  const c = { ...globalFallbacksFor("conexiones"), ...content }
 
   return (
     <section className={`${bg} py-20 lg:py-28`}>
@@ -26,9 +35,9 @@ export function Conexiones({
         {/* Eyebrow */}
         <p
           className="font-mono uppercase text-bordo"
-          style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.2em" }}
+          {...fsStyle(scales?.["conexiones.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.2em" }, "conexiones.eyebrow")}
         >
-          Conexiones
+          {c.eyebrow}
         </p>
 
         {/* Línea dorada */}
@@ -37,20 +46,29 @@ export function Conexiones({
         {/* Título con acento italic --bordo */}
         <h2
           className="font-playfair font-bold text-negro-bordo"
-          style={{ fontSize: "var(--fs-h2)", lineHeight: "var(--lh-tight)", letterSpacing: "-0.02em", maxWidth: "18ch" }}
+          {...fsStyle(scales?.["conexiones.title_pre"], { fontSize: "var(--fs-h2)", lineHeight: "var(--lh-tight)", letterSpacing: "-0.02em", maxWidth: "18ch" }, "conexiones.title_pre")}
         >
-          Un equipo <em className="italic text-bordo">conectado</em> para tu proyecto.
+          {c.title_pre} <em className="italic text-bordo">{c.title_accent}</em>
         </h2>
+
+        {c.description?.trim() ? (
+          <p
+            className="mt-6 max-w-[620px] font-sans text-gris-bordo"
+            {...fsStyle(scales?.["conexiones.description"], { fontSize: "var(--fs-body)", lineHeight: "var(--lh-relaxed)" }, "conexiones.description")}
+          >
+            {c.description}
+          </p>
+        ) : null}
 
         {/* Pills */}
         <ul className="mt-12 flex flex-wrap justify-center gap-3">
-          {connections.map((c) => (
-            <li key={c.id}>
+          {connections.map((item) => (
+            <li key={item.id}>
               <span
                 className="inline-flex select-none items-center rounded-full border border-bordo/40 font-sans text-bordo transition-colors duration-300 hover:bg-bordo hover:text-hueso"
                 style={{ padding: "10px 20px", fontSize: "calc(14px * var(--text-scale))" }}
               >
-                {c.label}
+                {item.label}
               </span>
             </li>
           ))}

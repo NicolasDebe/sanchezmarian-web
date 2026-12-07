@@ -3,6 +3,8 @@
 import { useRef, useState, useEffect } from "react"
 import Image from "next/image"
 import { motion, useInView, AnimatePresence } from "motion/react"
+import { fallbacksFor } from "@/lib/home-schema"
+import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -83,7 +85,14 @@ function RotatingCard({ initialIndex, delay }: { initialIndex: number; delay: nu
   )
 }
 
-export function Clientes() {
+export function Clientes({
+  content,
+  scales,
+}: {
+  content?: Record<string, string>
+  scales?: FieldScaleMap
+}) {
+  const c = { ...fallbacksFor("clientes"), ...content }
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: "-80px" })
 
@@ -108,9 +117,9 @@ export function Clientes() {
       >
         <p
           className="font-mono uppercase mb-3"
-          style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.15em", color: "var(--color-bordo, #66001F)" }}
+          {...fsStyle(scales?.["clientes.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.15em", color: "var(--color-bordo, #66001F)" }, "clientes.eyebrow")}
         >
-          Marcas
+          {c.eyebrow}
         </p>
         <motion.div
           initial={{ scaleX: 0 }}
@@ -126,15 +135,18 @@ export function Clientes() {
         />
         <h2
           className="font-playfair font-bold leading-[1.15] mb-3"
-          style={{ fontSize: "var(--fs-h2)", color: "var(--color-negro-bordo)" }}
+          {...fsStyle(scales?.["clientes.title_pre"], { fontSize: "var(--fs-h2)", color: "var(--color-negro-bordo)" }, "clientes.title_pre")}
         >
-          Marcas que{" "}
+          {c.title_pre}{" "}
           <em style={{ fontStyle: "italic", color: "var(--color-bordo, #66001F)" }}>
-            confían en mi
+            {c.title_accent}
           </em>
         </h2>
-        <p className="font-sans" style={{ fontSize: "var(--fs-caption)", color: "var(--color-gris-bordo)" }}>
-          100+ coberturas en medios nacionales y provinciales.
+        <p
+          className="mx-auto max-w-[560px] font-sans leading-relaxed"
+          {...fsStyle(scales?.["clientes.description"], { fontSize: "var(--fs-caption)", color: "var(--color-gris-bordo)" }, "clientes.description")}
+        >
+          {c.description}
         </p>
       </motion.div>
 

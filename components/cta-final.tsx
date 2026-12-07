@@ -123,6 +123,31 @@ export function CtaFinal({
     >
 <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
+        {/* ── TÍTULO ÚNICO DE LA SECCIÓN ── */}
+        <motion.div
+          variants={fadeUpStagger}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
+          className="mx-auto mb-14 flex max-w-[620px] flex-col items-center gap-6 text-center lg:mb-16"
+        >
+          <motion.h2
+            variants={fadeUp}
+            className="font-playfair font-bold text-hueso text-[calc(2.5rem*var(--text-scale))] sm:text-[calc(3rem*var(--text-scale))] lg:text-[calc(3.25rem*var(--text-scale))] leading-[1.05]"
+            {...fsStyle(scales?.["cta_final.heading"], undefined, "cta_final.heading")}
+          >
+            {c.heading}
+          </motion.h2>
+
+          <motion.div variants={fadeUp} className="w-10 h-px bg-dorado" />
+
+          <motion.div variants={fadeUp} className="font-sans text-hueso/75 leading-[1.7]" style={{ fontSize: "var(--fs-body-lg)" }}>
+            {/* fontSize propio: los <p> del HTML sanitizado no lo traen y
+                heredarían un valor ya resuelto (ver nota en bio.tsx). */}
+            <RichText html={c.description} className="rich-inline" style={{ fontSize: "var(--fs-body-lg)" }} scale={scales?.["cta_final.description"]} fkey="cta_final.description" />
+          </motion.div>
+        </motion.div>
+
         {/* ── ACCESOS RÁPIDOS — 3 vías de contacto sobre el formulario ── */}
         <motion.div
           variants={fadeUpStagger}
@@ -131,14 +156,6 @@ export function CtaFinal({
           viewport={viewportOnce}
           className="mb-16 lg:mb-20"
         >
-          <motion.p
-            variants={fadeUp}
-            className="font-mono uppercase tracking-[0.25em] text-hueso/60 mb-7"
-            {...fsStyle(scales?.["contact.eyebrow"], { fontSize: "var(--fs-eyebrow)" }, "contact.eyebrow")}
-          >
-            {ct.eyebrow}
-          </motion.p>
-
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
             {cards.map((card) => (
               <motion.a
@@ -197,30 +214,6 @@ export function CtaFinal({
             viewport={viewportOnce}
             className="flex flex-col gap-7"
           >
-            <motion.p variants={fadeUp} className="font-mono uppercase tracking-[0.25em] text-hueso/60" {...fsStyle(scales?.["cta_final.eyebrow"], { fontSize: "var(--fs-eyebrow)" }, "cta_final.eyebrow")}>
-              {c.eyebrow}
-            </motion.p>
-
-            <motion.div
-              variants={fadeUp}
-              className="w-10 h-px bg-dorado"
-            />
-
-            <motion.h2
-              variants={fadeUp}
-              className="font-playfair font-bold text-hueso text-[calc(2.5rem*var(--text-scale))] sm:text-[calc(3rem*var(--text-scale))] lg:text-[calc(3.25rem*var(--text-scale))] leading-[1.0]"
-              {...fsStyle(scales?.["cta_final.title_pre"], undefined, "cta_final.title_pre")}
-            >
-              <span className="block">{c.title_pre}</span>
-              <em className="block italic text-dorado">{c.title_accent}</em>
-            </motion.h2>
-
-            <motion.div variants={fadeUp} className="font-sans text-hueso/65 leading-[1.7] max-w-[420px]" style={{ fontSize: "var(--fs-body)" }}>
-              {/* fontSize propio: los <p> del HTML sanitizado no lo traen y
-                  heredarían un valor ya resuelto (ver nota en bio.tsx). */}
-              <RichText html={c.description} className="rich-inline" style={{ fontSize: "var(--fs-body)" }} scale={scales?.["cta_final.description"]} fkey="cta_final.description" />
-            </motion.div>
-
             <motion.div variants={fadeUp} className="flex flex-col gap-3 pt-1">
               <div className="flex items-center gap-3">
                 <Mail size={16} strokeWidth={1.5} className="text-dorado shrink-0" />

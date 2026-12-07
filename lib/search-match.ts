@@ -37,6 +37,7 @@ const WEIGHTS = { title: 10, subtitle: 6, body: 2 } as const
 /** Desempate entre tipos: primero lo que la gente busca más. */
 const KIND_BONUS: Record<SearchKind, number> = {
   campana: 3,
+  articulo: 2,
   gacetilla: 2,
   pagina: 1,
   resena: 0,

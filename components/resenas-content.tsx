@@ -10,6 +10,7 @@ import { RichText } from "@/components/ui/RichText"
 import { fadeUp, fadeUpStagger, springSnappy, tapScale, viewportOnce } from "@/lib/animations"
 import { fsProps, type FieldScaleMap } from "@/lib/text-size"
 import { fallbacksFor } from "@/lib/resenas-schema"
+import { REVIEWER_TYPE_PUBLIC_LABELS } from "@/lib/testimonials-labels"
 import type { PublicTestimonial, RatingSummary, ReviewerType } from "@/lib/testimonials"
 
 /**
@@ -71,8 +72,8 @@ export function ResenasContent({
 
   const chips: { key: Filtro; label: string; count: number }[] = [
     { key: "todas", label: "Todas", count: resenas.length },
-    { key: "marca", label: "Marcas", count: summary.countMarcas },
-    { key: "periodista", label: "Periodistas", count: summary.countPeriodistas },
+    { key: "marca", label: REVIEWER_TYPE_PUBLIC_LABELS.marca, count: summary.countMarcas },
+    { key: "periodista", label: REVIEWER_TYPE_PUBLIC_LABELS.periodista, count: summary.countPeriodistas },
   ]
 
   return (
@@ -128,22 +129,6 @@ export function ResenasContent({
               />
             </motion.div>
           )}
-
-          {/* Botón para dejar una reseña. SIEMPRE visible, haya o no reseñas
-              publicadas: /resenas es el link que Marian le pasa a un cliente
-              para que reseñe, así que quien lo abre tiene que encontrar por
-              dónde hacerlo sin buscar. Antes solo existía dentro del estado
-              vacío y desaparecía apenas se publicaba la primera. */}
-          <motion.div variants={fadeUp}>
-            <Link
-              href="/resenas/nueva"
-              className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-bordo px-7 py-3.5 font-sans font-semibold text-hueso transition-colors hover:bg-bordo-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
-              style={{ fontSize: "var(--fs-body)" }}
-            >
-              {c.cta_label}
-              <ArrowRight size={16} strokeWidth={2.5} />
-            </Link>
-          </motion.div>
         </motion.header>
 
         {/* ── Promedio (solo con 5 o más) ── */}
@@ -231,6 +216,21 @@ export function ResenasContent({
           </motion.ul>
         )}
 
+        {/* Botón para dejar una reseña, al pie de los testimonios. SIEMPRE
+            visible, haya o no reseñas publicadas: /resenas es el link que
+            Marian le pasa a un cliente para que reseñe, así que quien lo abre
+            tiene que encontrar por dónde hacerlo. */}
+        <div className="mt-12 flex justify-center">
+          <Link
+            href="/resenas/nueva"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-bordo px-7 py-3.5 font-sans font-semibold text-hueso transition-colors hover:bg-bordo-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
+            style={{ fontSize: "var(--fs-body)" }}
+          >
+            {c.cta_label}
+            <ArrowRight size={16} strokeWidth={2.5} />
+          </Link>
+        </div>
+
         {/* ── Recuadro del pie ── */}
         {c.footer_note && (
           <motion.aside
@@ -238,7 +238,7 @@ export function ResenasContent({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={viewportOnce}
             transition={{ duration: 0.5 }}
-            className="mt-14 rounded-2xl border border-gris-bordo/10 bg-hueso-oscuro px-6 py-6 sm:px-8"
+            className="mt-10 rounded-2xl border border-gris-bordo/10 bg-hueso-oscuro px-6 py-6 sm:px-8"
           >
             <p
               className="max-w-[70ch] font-sans leading-relaxed text-gris-bordo"
@@ -279,8 +279,8 @@ function EmptyState({ copy }: { copy: Record<string, string> }) {
         {copy.body}
       </p>
 
-      {/* Sin botón propio a propósito: el del encabezado está unos píxeles más
-          arriba y siempre visible, así que acá serían dos botones bordó
+      {/* Sin botón propio a propósito: el de reseñar está justo debajo de este
+          recuadro y siempre visible, así que acá serían dos botones bordó
           idénticos apilados. */}
     </motion.div>
   )

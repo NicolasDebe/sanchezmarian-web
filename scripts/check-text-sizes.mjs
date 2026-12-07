@@ -30,6 +30,8 @@ const SCHEMAS = {
   contacto: "lib/contacto-schema.ts",
   global: "lib/global-schema.ts",
   resenas: "lib/resenas-schema.ts",
+  campanas: "lib/campanas-schema.ts",
+  blog: "lib/blog-schema.ts",
 }
 
 /** Import de esquema dentro de un componente → página a la que pertenecen sus fkeys. */
@@ -41,6 +43,8 @@ const SCHEMA_IMPORT_TO_PAGE = {
   "@/lib/contacto-schema": "contacto",
   "@/lib/global-schema": "global",
   "@/lib/resenas-schema": "resenas",
+  "@/lib/campanas-schema": "campanas",
+  "@/lib/blog-schema": "blog",
 }
 
 /**
@@ -50,6 +54,8 @@ const SCHEMA_IMPORT_TO_PAGE = {
  */
 const EXTRA_FILE_PAGES = {
   "components/newsletter-card.tsx": "global",
+  "components/campanas-content.tsx": "campanas",
+  "components/blog-content.tsx": "blog",
   "components/layout/Navbar.tsx": "global",
 }
 

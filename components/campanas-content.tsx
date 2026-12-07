@@ -13,15 +13,17 @@ import {
 } from "@/lib/campaign-clients"
 import { HeroWords, heroSatelliteDelay, useHeroSatellite } from "@/components/ui/hero-reveal"
 import { TextureOverlay } from "@/components/ui/texture-overlay"
+import { RichText } from "@/components/ui/RichText"
+import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 import { STATUS_LABELS, type Campaign, type CampaignStatus } from "@/lib/types/campaign"
 import { hasHtmlTags, htmlToPlainText } from "@/lib/rich-text"
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
-const CAMPANA_H1 = "Estrategias en acción."
+type SectionContent = Record<string, string>
 
-function CampanaHero() {
-  const satellite = useHeroSatellite(heroSatelliteDelay(CAMPANA_H1))
+function CampanaHero({ content: c, scales }: { content: SectionContent; scales?: FieldScaleMap }) {
+  const satellite = useHeroSatellite(heroSatelliteDelay(c.h1))
 
   return (
     <section
@@ -40,9 +42,9 @@ function CampanaHero() {
           <motion.p
             {...satellite(0)}
             className="font-mono uppercase"
-            style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.15em", color: "var(--color-bordo)", marginBottom: 14 }}
+            {...fsStyle(scales?.["hero.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.15em", color: "var(--color-bordo)", marginBottom: 14 }, "hero.eyebrow")}
           >
-            Campañas activas
+            {c.eyebrow}
           </motion.p>
 
           <motion.div
@@ -50,10 +52,9 @@ function CampanaHero() {
             style={{ width: 40, height: 1, background: "var(--color-dorado)", marginBottom: 32 }}
           />
 
-          <HeroWords
-            text={CAMPANA_H1}
-            as="h1"
-            style={{
+          <h1
+            aria-label={c.h1}
+            {...fsStyle(scales?.["hero.h1"], {
               margin:     0,
               fontFamily: "var(--font-playfair-display), serif",
               fontSize:   "var(--fs-h2)",
@@ -61,17 +62,20 @@ function CampanaHero() {
               color:      "var(--color-negro-bordo)",
               lineHeight: "var(--lh-snug)",
               opacity:    0.9,
-            }}
-          />
-
-          <motion.p
-            {...satellite(0.15)}
-            className="font-sans"
-            style={{ fontSize: "var(--fs-body)", color: "var(--color-gris-bordo)", lineHeight: "var(--lh-relaxed)", maxWidth: 520, marginTop: 24 }}
+            }, "hero.h1")}
           >
-            Campañas activas para marcas personales y empresas
-            que confían en mi trabajo.
-          </motion.p>
+            <HeroWords text={c.h1} as="span" ariaHidden style={{ display: "block" }} />
+          </h1>
+
+          <motion.div {...satellite(0.15)}>
+            <RichText
+              html={c.description}
+              className="rich-inline font-sans"
+              scale={scales?.["hero.description"]}
+              fkey="hero.description"
+              style={{ fontSize: "var(--fs-body)", color: "var(--color-gris-bordo)", lineHeight: "var(--lh-relaxed)", maxWidth: 640, marginTop: 24 }}
+            />
+          </motion.div>
         </div>
       </div>
     </section>
@@ -80,16 +84,13 @@ function CampanaHero() {
 
 // ─── Stats band ───────────────────────────────────────────────────────────────
 
-function CampanaStats({ campaigns }: { campaigns: Campaign[] }) {
-  const active   = campaigns.filter(c => c.status === "active").length
-  const lastDate = campaigns[0]?.date ?? "—"
-
-  const STATS = [
-    { n: String(campaigns.length), label: "campañas" },
-    { n: String(active),           label: "activas ahora mismo" },
-    { n: lastDate,                 label: "última campaña" },
-    { n: "+15",                    label: "medios activados" },
-  ]
+/** Los cuatro datos se escriben desde el admin (campanas/stats). */
+function CampanaStats({ content: c }: { content: SectionContent }) {
+  const stats = [1, 2, 3, 4].map((i) => ({
+    key:   i,
+    n:     c[`stat_${i}_number`],
+    label: c[`stat_${i}_label`],
+  }))
 
   return (
     <section className="bg-bordo" style={{ padding: "48px 0" }}>
@@ -101,26 +102,30 @@ function CampanaStats({ campaigns }: { campaigns: Campaign[] }) {
           viewport={viewportOnce}
           className="grid grid-cols-2 lg:grid-cols-4"
         >
-          {STATS.map((s, i) => {
-            // El stat "última campaña" es una fecha de texto largo ("Junio 2026"):
-            // a tamaño de número gigante desborda la celda de 2 columnas en mobile.
-            const isText = /[a-zA-Z]/.test(s.n)
+          {stats.map((s, i) => {
+            // Un dato con palabras ("Actualización") a tamaño de número gigante
+            // desborda la celda de 2 columnas en mobile: va más chico.
+            const isText = /[a-záéíóúüñ]/i.test(s.n)
             return (
             <motion.div
-              key={s.label}
+              key={s.key}
               variants={revealCard}
               className="relative flex flex-col items-center text-center px-3 sm:px-6 py-4"
             >
-              {i < STATS.length - 1 && (
+              {i < stats.length - 1 && (
                 <span
                   className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2"
                   style={{ width: 1, height: 48, background: "var(--color-dorado)", opacity: 0.2 }}
                 />
               )}
               <p
-                className="font-playfair leading-none"
+                className="font-playfair leading-none flex items-center justify-center"
                 style={{
-                  fontSize: isText ? "calc(clamp(22px, 3vw, 34px) * var(--text-scale))" : "calc(clamp(34px, 4vw, 48px) * var(--text-scale))",
+                  fontSize: isText ? "calc(clamp(19px, 3vw, 34px) * var(--text-scale))" : "calc(clamp(34px, 4vw, 48px) * var(--text-scale))",
+                  // Misma altura para números y palabras: los textos de abajo quedan alineados.
+                  minHeight: "calc(clamp(34px, 4vw, 48px) * var(--text-scale))",
+                  maxWidth: "100%",
+                  overflowWrap: "anywhere",
                   color: "var(--color-hueso)",
                   fontWeight: 700,
                 }}
@@ -129,7 +134,7 @@ function CampanaStats({ campaigns }: { campaigns: Campaign[] }) {
               </p>
               <p
                 className="font-mono uppercase"
-                style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-hueso)", opacity: 0.55, marginTop: 12 }}
+                style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-hueso)", opacity: 0.7, marginTop: 12 }}
               >
                 {s.label}
               </p>
@@ -168,7 +173,7 @@ interface CampanaCardProps {
 
 // Placeholder mostrado cuando la campaña aún no tiene fotos cargadas:
 // fondo --arena + ícono de imagen sutil en --dorado a 0.3 de opacidad.
-function ImagePlaceholder({ size = 40 }: { size?: number }) {
+function ImagePlaceholder() {
   return (
     <div
       aria-hidden="true"
@@ -182,8 +187,7 @@ function ImagePlaceholder({ size = 40 }: { size?: number }) {
       }}
     >
       <svg
-        width={size}
-        height={size}
+        className="h-7 w-7 md:h-12 md:w-12"
         viewBox="0 0 24 24"
         fill="none"
         stroke="var(--color-dorado)"
@@ -210,7 +214,7 @@ function CampanaCard({
     <motion.div variants={revealCard}>
       <Link
         href={href}
-        aria-label={`Ver campaña completa: ${titulo}`}
+        aria-label={`Leer comunicado completo: ${titulo}`}
         onMouseEnter={() => setHov(true)}
         onMouseLeave={() => setHov(false)}
         onFocus={() => setHov(true)}
@@ -228,19 +232,19 @@ function CampanaCard({
           color:          "inherit",
         }}
       >
-        {/* ─── DESKTOP layout (≥768px): grid 40% imagen / 60% texto ─── */}
-        <div className="hidden md:grid md:grid-cols-[40%_60%]">
-          <div
-            className="relative"
-            style={{ aspectRatio: "4 / 3", overflow: "hidden" }}
-          >
+        {/* Un solo layout responsive: título y bajada existen UNA vez en el HTML
+            (antes había una copia desktop y otra mobile, ocultas por CSS).
+            Mobile: miniatura 96px + cabecera, y el texto a todo el ancho.
+            Desde md: columna de imagen 40% + columna de texto 60%. */}
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 p-5 sm:px-7 md:grid-cols-[40%_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-0 md:p-0">
+          <div className="relative col-start-1 row-start-1 h-24 w-24 self-start overflow-hidden rounded-lg md:row-span-2 md:h-auto md:w-auto md:aspect-[4/3] md:rounded-none">
             {featuredImage ? (
               <Image
                 src={featuredImage.url}
                 alt={altText}
                 fill
-                sizes="(max-width: 768px) 96px, 40vw"
-                priority={priority}
+                sizes="(max-width: 767px) 96px, 40vw"
+                preload={priority}
                 style={{
                   objectFit:  "cover",
                   transform:  hov ? "scale(1.04)" : "scale(1)",
@@ -248,186 +252,48 @@ function CampanaCard({
                 }}
               />
             ) : (
-              <ImagePlaceholder size={48} />
+              <ImagePlaceholder />
             )}
           </div>
 
-          <div
-            style={{
-              display:       "flex",
-              flexDirection: "column",
-              padding:       "32px clamp(24px, 3vw, 40px) 32px 40px",
-            }}
-          >
-            <div
+          {/* Cabecera. Mobile: marca + estado / título / fecha.
+              Desde md: marca y título a la izquierda, estado y fecha a la derecha. */}
+          <div className="col-start-2 row-start-1 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-2 md:gap-x-4 md:pt-8 md:pl-10 md:pr-[clamp(24px,3vw,40px)]">
+            <p
+              className="col-start-1 row-start-1 font-mono uppercase"
+              style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-bordo)" }}
+            >
+              {marca}
+            </p>
+            <span
+              className="col-start-2 row-start-1 justify-self-end font-mono uppercase"
               style={{
-                display:        "flex",
-                justifyContent: "space-between",
-                alignItems:     "flex-start",
-                gap:            16,
+                fontSize:      "var(--fs-micro)",
+                letterSpacing: "0.1em",
+                borderRadius:  100,
+                padding:       "4px 12px",
+                ...BADGE_STYLES[estado],
               }}
             >
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p
-                  className="font-mono uppercase"
-                  style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-bordo)" }}
-                >
-                  {marca}
-                </p>
-                <p
-                  className="font-playfair"
-                  style={{ fontSize: "var(--fs-lead)", fontWeight: 600, color: "var(--color-negro-bordo)", lineHeight: 1.3, marginTop: 8 }}
-                >
-                  {titulo}
-                </p>
-              </div>
-
-              <div style={{ flexShrink: 0, textAlign: "right" }}>
-                <span
-                  className="font-mono uppercase"
-                  style={{
-                    fontSize:      "var(--fs-micro)",
-                    letterSpacing: "0.1em",
-                    borderRadius:  100,
-                    padding:       "5px 16px",
-                    display:       "inline-block",
-                    ...BADGE_STYLES[estado],
-                  }}
-                >
-                  {STATUS_LABELS[estado]}
-                </span>
-                <p
-                  className="font-mono"
-                  style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.45, marginTop: 8 }}
-                >
-                  {fecha}
-                </p>
-              </div>
-            </div>
-
-            <div
-              style={{
-                borderTop:  "1px solid rgba(201, 168, 130, 0.12)",
-                marginTop:  20,
-                paddingTop: 20,
-              }}
+              {STATUS_LABELS[estado]}
+            </span>
+            <p
+              className="col-span-2 col-start-1 row-start-2 mt-1.5 font-playfair md:col-span-1 md:mt-2"
+              style={{ fontSize: "var(--fs-lead)", fontWeight: 600, color: "var(--color-negro-bordo)", lineHeight: 1.3 }}
             >
-              <p
-                className="font-sans"
-                style={{
-                  fontSize:        "var(--fs-caption)",
-                  color:           "var(--color-gris-bordo)",
-                  lineHeight:      "var(--lh-relaxed)",
-                  overflow:        "hidden",
-                  display:         "-webkit-box",
-                  WebkitLineClamp: 3,
-                  WebkitBoxOrient: "vertical",
-                } as React.CSSProperties}
-              >
-                {descripcion}
-              </p>
-
-              <span
-                className="font-sans"
-                style={{
-                  fontSize:   "var(--fs-caption)",
-                  color:      "var(--color-bordo)",
-                  fontWeight: 500,
-                  display:    "inline-flex",
-                  alignItems: "center",
-                  gap:        hov ? 8 : 4,
-                  marginTop:  16,
-                  transition: "gap 0.3s ease",
-                }}
-              >
-                Ver campaña completa
-                <ArrowRight size={13} strokeWidth={2} />
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── MOBILE layout (<768px): thumbnail 96x96 + texto ─── */}
-        <div
-          className="md:hidden"
-          style={{ padding: "20px clamp(20px, 4vw, 28px)" }}
-        >
-          <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-            <div
-              style={{
-                width:        96,
-                height:       96,
-                flexShrink:   0,
-                borderRadius: 8,
-                overflow:     "hidden",
-                position:     "relative",
-              }}
+              {titulo}
+            </p>
+            <p
+              className="col-span-2 col-start-1 row-start-3 mt-2 font-mono md:col-span-1 md:col-start-2 md:row-start-2 md:justify-self-end"
+              style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.45 }}
             >
-              {featuredImage ? (
-                <Image
-                  src={featuredImage.url}
-                  alt={altText}
-                  fill
-                  sizes="96px"
-                  priority={priority}
-                  style={{ objectFit: "cover" }}
-                />
-              ) : (
-                <ImagePlaceholder size={28} />
-              )}
-            </div>
-
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                style={{
-                  display:        "flex",
-                  justifyContent: "space-between",
-                  alignItems:     "flex-start",
-                  gap:            8,
-                }}
-              >
-                <p
-                  className="font-mono uppercase"
-                  style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-bordo)" }}
-                >
-                  {marca}
-                </p>
-                <span
-                  className="font-mono uppercase"
-                  style={{
-                    fontSize:      "var(--fs-micro)",
-                    letterSpacing: "0.1em",
-                    borderRadius:  100,
-                    padding:       "4px 12px",
-                    display:       "inline-block",
-                    flexShrink:    0,
-                    ...BADGE_STYLES[estado],
-                  }}
-                >
-                  {STATUS_LABELS[estado]}
-                </span>
-              </div>
-              <p
-                className="font-playfair"
-                style={{ fontSize: "var(--fs-lead)", fontWeight: 600, color: "var(--color-negro-bordo)", lineHeight: 1.3, marginTop: 6 }}
-              >
-                {titulo}
-              </p>
-              <p
-                className="font-mono"
-                style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.45, marginTop: 8 }}
-              >
-                {fecha}
-              </p>
-            </div>
+              {fecha}
+            </p>
           </div>
 
           <div
-            style={{
-              borderTop:  "1px solid rgba(201, 168, 130, 0.12)",
-              marginTop:  16,
-              paddingTop: 16,
-            }}
+            className="col-span-2 row-start-2 mt-4 self-start pt-4 md:col-span-1 md:col-start-2 md:mt-5 md:ml-10 md:mr-[clamp(24px,3vw,40px)] md:pt-5 md:pb-8"
+            style={{ borderTop: "1px solid rgba(201, 168, 130, 0.12)" }}
           >
             <p
               className="font-sans"
@@ -452,11 +318,12 @@ function CampanaCard({
                 fontWeight: 500,
                 display:    "inline-flex",
                 alignItems: "center",
-                gap:        4,
-                marginTop:  14,
+                gap:        hov ? 8 : 4,
+                marginTop:  16,
+                transition: "gap 0.3s ease",
               }}
             >
-              Ver campaña completa
+              Leer comunicado completo
               <ArrowRight size={13} strokeWidth={2} />
             </span>
           </div>
@@ -715,11 +582,86 @@ function CampanaEmpty() {
   )
 }
 
-// ─── CTA final ────────────────────────────────────────────────────────────────
+// ─── Cierre: dos llamados (medios / empresas) ─────────────────────────────────
 
-function CampanaCta() {
+function CierreCard({
+  title, desc, button, href, titleKey, descKey, scales,
+}: {
+  title: string
+  desc: string
+  button: string
+  href: string
+  titleKey: string
+  descKey: string
+  scales?: FieldScaleMap
+}) {
   const [hov, setHov] = useState(false)
+  const isAnchor = href.startsWith("#")
+  const buttonProps = {
+    onMouseEnter: () => setHov(true),
+    onMouseLeave: () => setHov(false),
+    className: "font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hueso",
+    style: {
+      display:        "inline-flex",
+      alignItems:     "center",
+      justifyContent: "center",
+      gap:            8,
+      minHeight:      44,
+      background:     "var(--color-hueso)",
+      color:          "var(--color-bordo)",
+      borderRadius:   100,
+      padding:        "12px 28px",
+      fontSize:       "var(--fs-caption)",
+      fontWeight:     600,
+      textDecoration: "none",
+      transform:      hov ? "translateY(-1px)" : "translateY(0)",
+      boxShadow:      hov ? "0 4px 16px rgba(0,0,0,0.15)" : "none",
+      transition:     "transform 0.25s ease, box-shadow 0.25s ease",
+    } as React.CSSProperties,
+  }
+  const buttonContent = (
+    <>
+      {button}
+      <ArrowRight size={14} strokeWidth={2.5} />
+    </>
+  )
 
+  return (
+    <motion.div
+      variants={fadeUp}
+      className="flex flex-col items-center text-center"
+      style={{
+        background:   "rgba(254,252,239,0.06)",
+        border:       "1px solid rgba(254,252,239,0.16)",
+        borderRadius: 16,
+        padding:      "clamp(28px, 4vw, 36px) clamp(20px, 3vw, 32px)",
+      }}
+    >
+      <h3
+        className="font-playfair"
+        {...fsStyle(scales?.[titleKey], { fontSize: "var(--fs-h4)", color: "var(--color-hueso)", fontWeight: 600, lineHeight: "var(--lh-snug)", margin: 0 }, titleKey)}
+      >
+        {title}
+      </h3>
+      <RichText
+        html={desc}
+        className="rich-inline font-sans"
+        scale={scales?.[descKey]}
+        fkey={descKey}
+        style={{ fontSize: "var(--fs-body)", color: "rgba(254,252,239,0.75)", lineHeight: "var(--lh-relaxed)", marginTop: 12, maxWidth: 420 }}
+      />
+      <div style={{ marginTop: "auto", paddingTop: 24 }}>
+        {isAnchor ? (
+          <a href={href} {...buttonProps}>{buttonContent}</a>
+        ) : (
+          <Link href={href} {...buttonProps}>{buttonContent}</Link>
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
+function CampanaCta({ content: c, scales }: { content: SectionContent; scales?: FieldScaleMap }) {
   return (
     <section
       className="relative"
@@ -733,52 +675,38 @@ function CampanaCta() {
         initial="hidden"
         whileInView="visible"
         viewport={viewportOnce}
-        className="max-w-7xl mx-auto text-center"
+        className="max-w-5xl mx-auto"
         style={{ padding: "0 clamp(20px, 5vw, 64px)" }}
       >
         <motion.h2
           variants={fadeUp}
-          className="font-playfair"
-          style={{ fontSize: "var(--fs-h3)", color: "var(--color-hueso)", fontStyle: "italic", lineHeight: "var(--lh-snug)", margin: 0 }}
+          className="font-playfair text-center mx-auto"
+          {...fsStyle(scales?.["cierre.title"], { fontSize: "var(--fs-h3)", color: "var(--color-hueso)", fontStyle: "italic", lineHeight: "var(--lh-snug)", maxWidth: 720, textWrap: "balance" }, "cierre.title")}
         >
-          ¿Tenés una historia para contar?
+          {c.title}
         </motion.h2>
 
-        <motion.p
-          variants={fadeUp}
-          className="font-sans"
-          style={{ fontSize: "var(--fs-body)", color: "var(--color-hueso)", opacity: 0.6, marginTop: 12 }}
-        >
-          Hablemos de cómo llevarla a los medios.
-        </motion.p>
-
-        <motion.div variants={fadeUp}>
-          <Link
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <CierreCard
+            title={c.medios_title}
+            desc={c.medios_desc}
+            button={c.medios_button}
+            // Mismo formulario de suscripción que está debajo en la página.
+            href="#newsletter"
+            titleKey="cierre.medios_title"
+            descKey="cierre.medios_desc"
+            scales={scales}
+          />
+          <CierreCard
+            title={c.empresas_title}
+            desc={c.empresas_desc}
+            button={c.empresas_button}
             href="/#contacto"
-            onMouseEnter={() => setHov(true)}
-            onMouseLeave={() => setHov(false)}
-            className="font-sans inline-flex items-center gap-2"
-            style={{
-              marginTop:      32,
-              display:        "inline-flex",
-              alignItems:     "center",
-              gap:            8,
-              background:     "var(--color-hueso)",
-              color:          "var(--color-bordo)",
-              borderRadius:   100,
-              padding:        "14px 36px",
-              fontSize:       "var(--fs-caption)",
-              fontWeight:     600,
-              textDecoration: "none",
-              transform:      hov ? "translateY(-1px)" : "translateY(0)",
-              boxShadow:      hov ? "0 4px 16px rgba(0,0,0,0.15)" : "none",
-              transition:     "transform 0.25s ease, box-shadow 0.25s ease",
-            }}
-          >
-            Conversemos
-            <ArrowRight size={14} strokeWidth={2.5} />
-          </Link>
-        </motion.div>
+            titleKey="cierre.empresas_title"
+            descKey="cierre.empresas_desc"
+            scales={scales}
+          />
+        </div>
       </motion.div>
     </section>
   )
@@ -786,17 +714,25 @@ function CampanaCta() {
 
 // ─── Export principal ─────────────────────────────────────────────────────────
 
-export function CampanasContent({ campaigns = [] }: { campaigns?: Campaign[] }) {
+export function CampanasContent({
+  campaigns = [],
+  content,
+  scales,
+}: {
+  campaigns?: Campaign[]
+  content: Record<string, Record<string, string>>
+  scales?: FieldScaleMap
+}) {
   return (
     <>
-      <CampanaHero />
-      <CampanaStats campaigns={campaigns} />
+      <CampanaHero content={content.hero} scales={scales} />
+      <CampanaStats content={content.stats} />
       {campaigns.length === 0 ? (
         <CampanaEmpty />
       ) : (
         <CampanaGrid campaigns={campaigns} />
       )}
-      <CampanaCta />
+      <CampanaCta content={content.cierre} scales={scales} />
     </>
   )
 }

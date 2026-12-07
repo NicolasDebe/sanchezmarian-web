@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Previews de mails generadas por scripts/preview-emails.ts
 /.preview-emails/
+
+# Copias de contenido que deja scripts/apply-manual-2026-12.ts
+/backups/

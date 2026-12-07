@@ -5,7 +5,7 @@
 import { chromium } from "playwright-core"
 
 const BASE = "http://localhost:3000"
-const PAGES = ["/casos-de-exito", "/campanas"]
+const PAGES = ["/casos-de-exito", "/campanas", "/blog"]
 const EXPECTED_URL = "https://whatsapp.com/channel/0029Vb8FH5e2kNFqiBaeSZ2k"
 
 async function run() {
