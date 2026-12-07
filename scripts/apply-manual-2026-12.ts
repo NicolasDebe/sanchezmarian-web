@@ -19,7 +19,8 @@
  *  - antes de pisar cada uno guarda el valor viejo en content_versions, así
  *    "Deshacer último cambio" del admin sigue funcionando;
  *  - crea las filas de los campos nuevos (así el buscador del sitio los indexa);
- *  - borra los 4 campos que el diseño ya no usa (el buscador todavía los lee);
+ *  - deja en blanco los 4 campos que el diseño ya no usa (el buscador todavía
+ *    los lee), también con historial: no se borra ninguna fila;
  *  - deja además una copia de todo lo tocado en backups/*.json.
  * Se puede correr de nuevo: lo que ya está al día no se toca.
  *
@@ -225,7 +226,10 @@ async function main() {
   })
   const missing = targets.filter((t) => !byKey.has(t.key))
   const upToDate = targets.length - changes.length - missing.length
-  const obsolete = OBSOLETE.flatMap((key) => (byKey.has(key) ? [byKey.get(key)!] : []))
+  const obsolete = OBSOLETE.flatMap((key) => {
+    const row = byKey.get(key)
+    return row && effective(row) !== "" ? [{ key, row }] : []
+  })
 
   console.log(APPLY ? "✍️  APLICANDO el manual a la base\n" : "👀 Vista previa (no se escribe nada)\n")
 
@@ -243,9 +247,8 @@ async function main() {
     bySection.set(k, (bySection.get(k) ?? 0) + 1)
   }
   for (const [k, n] of bySection) console.log(`    + ${k} (${n})`)
-  console.log(`${obsolete.length} campo(s) en desuso para borrar:`)
-  for (const row of obsolete)
-    console.log(`    − ${row.page}/${row.section}/${row.field}: ${show(effective(row))}`)
+  console.log(`${obsolete.length} campo(s) en desuso para dejar en blanco:`)
+  for (const { key, row } of obsolete) console.log(`    − ${key}: ${show(effective(row))}`)
 
   await reportWarnings(rows, targets, changes.map((c) => c.t))
 
@@ -258,18 +261,22 @@ async function main() {
     return
   }
 
-  // 0. Copia local de todo lo que se va a pisar o borrar.
+  // 0. Copia local de todo lo que se va a pisar.
+  const writes = [
+    ...changes.map(({ t, row }) => ({ key: t.key, row, next: t.def.fallback })),
+    ...obsolete.map(({ key, row }) => ({ key, row, next: "" })),
+  ]
   const dir = path.resolve(process.cwd(), "backups")
   mkdirSync(dir, { recursive: true })
   const file = path.join(dir, `manual-2026-12-${new Date().toISOString().replace(/[:.]/g, "-")}.json`)
-  writeFileSync(file, JSON.stringify([...changes.map((c) => c.row), ...obsolete], null, 2), "utf8")
+  writeFileSync(file, JSON.stringify(writes.map((w) => w.row), null, 2), "utf8")
   console.log(`\n💾 Copia guardada en ${file}`)
 
   const { data: users } = await admin.auth.admin.listUsers()
   const userId = users?.users[0]?.id ?? null
 
   // 1. Historial + actualización, campo por campo.
-  for (const { t, row } of changes) {
+  for (const { key, row, next } of writes) {
     const { error: backupError } = await admin.from("content_versions").insert({
       content_block_id: row.id,
       value: row.value ?? row.value_long ?? "",
@@ -277,21 +284,21 @@ async function main() {
       version: row.version ?? 1,
       created_by: userId,
     })
-    if (backupError) fail(`${t.key}: no se pudo guardar el historial, no se modifica. ${backupError.message}`)
+    if (backupError) fail(`${key}: no se pudo guardar el historial, no se modifica. ${backupError.message}`)
 
     const { error } = await admin
       .from("content_blocks")
       .update({
-        value: t.def.fallback,
+        value: next,
         value_long: null,
         version: (row.version ?? 0) + 1,
         updated_by: userId,
         updated_at: new Date().toISOString(),
       })
       .eq("id", row.id)
-    if (error) fail(`${t.key}: no se pudo actualizar. ${error.message}`)
+    if (error) fail(`${key}: no se pudo actualizar. ${error.message}`)
   }
-  console.log(`✓ ${changes.length} campo(s) actualizados`)
+  console.log(`✓ ${changes.length} campo(s) actualizados · ${obsolete.length} en desuso en blanco`)
 
   // 2. Filas nuevas (nunca pisa una existente).
   if (missing.length > 0) {
@@ -309,13 +316,6 @@ async function main() {
     )
     if (error) fail(`No se pudieron crear las filas nuevas: ${error.message}`)
     console.log(`✓ ${missing.length} fila(s) nuevas`)
-  }
-
-  // 3. Campos en desuso.
-  if (obsolete.length > 0) {
-    const { error } = await admin.from("content_blocks").delete().in("id", obsolete.map((r) => r.id))
-    if (error) fail(`No se pudieron borrar los campos en desuso: ${error.message}`)
-    console.log(`✓ ${obsolete.length} campo(s) en desuso borrados`)
   }
 
   console.log("\n✅ Listo. El sitio se actualiza solo en un minuto.")
