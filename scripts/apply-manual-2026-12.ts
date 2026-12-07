@@ -42,6 +42,7 @@ import { CASOS_SECTIONS } from "../lib/casos-schema"
 import { RESENAS_SECTIONS } from "../lib/resenas-schema"
 import { CAMPANAS_SECTIONS } from "../lib/campanas-schema"
 import { BLOG_SECTIONS } from "../lib/blog-schema"
+import { SEO_SECTIONS } from "../lib/seo-schema"
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") })
 
@@ -124,6 +125,8 @@ const TARGETS: { page: string; schema: SectionDef[]; pick: Pick }[] = [
   },
   { page: "campanas", schema: CAMPANAS_SECTIONS, pick: { hero: "*", stats: "*", cierre: "*" } }, // Pasos 22 y 24
   { page: "blog", schema: BLOG_SECTIONS, pick: { hero: "*", empty: "*" } }, // Paso 27
+  // Paso 22: la pestaña y Google todavía decían "Campañas activas".
+  { page: "seo", schema: SEO_SECTIONS, pick: { campanas: ["title", "description"] } },
 ]
 
 /** Campos que el diseño nuevo ya no usa. */

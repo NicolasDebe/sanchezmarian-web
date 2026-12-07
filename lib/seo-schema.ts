@@ -67,8 +67,8 @@ export const SEO_SECTIONS: SectionDef[] = [
     section: "campanas",
     title: "Campañas",
     fields: seoFields(
-      "Campañas activas — Marian Sánchez",
-      "Campañas de prensa en curso. Estrategias de comunicación activas para marcas y proyectos en Mendoza.",
+      "Campañas — Marian Sánchez",
+      "Comunicados, lanzamientos y acciones de prensa gestionadas para empresas, instituciones y referentes que confían en nuestro trabajo.",
     ),
   },
   {
