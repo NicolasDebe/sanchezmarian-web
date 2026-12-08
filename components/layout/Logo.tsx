@@ -14,7 +14,9 @@ export function Logo({
   className,
 }: {
   variant?: "negative" | "positive"
-  height?: number
+  /** Alto en px, o cualquier valor CSS (p. ej. una variable para que cambie
+   *  según el ancho de pantalla: "var(--nav-logo-h)"). */
+  height?: number | string
   priority?: boolean
   href?: string | null
   className?: string
@@ -32,7 +34,7 @@ export function Logo({
       height={55}
       preload={priority}
       className={`object-contain ${className ?? ""}`}
-      style={{ width: "auto", height: `${height}px` }}
+      style={{ width: "auto", height: typeof height === "number" ? `${height}px` : height }}
     />
   )
 

@@ -91,8 +91,8 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       )}
 
       <article
-        className="bg-hueso"
-        style={{ padding: "clamp(96px, 13vh, 140px) clamp(20px, 5vw, 64px) clamp(56px, 9vh, 96px)" }}
+        className="bg-hueso [--hero-pt:40px] md:[--hero-pt:clamp(96px,13vh,140px)]"
+        style={{ padding: "var(--hero-pt) clamp(20px, 5vw, 64px) clamp(56px, 9vh, 96px)" }}
       >
         <div className="mx-auto max-w-3xl">
           <Link

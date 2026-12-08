@@ -84,7 +84,7 @@ export function CampanaDetail({
   const clientLogo = findClientLogo(campaign.brand)
 
   return (
-    <section className="bg-hueso" style={{ paddingTop: "clamp(104px, 13vh, 140px)" }}>
+    <section className="bg-hueso pt-10 md:pt-[clamp(104px,13vh,140px)]">
       {/* Columna de lectura centrada (antes el texto iba pegado a la izquierda
           con media pantalla vacía a la derecha). */}
       <motion.div

@@ -600,8 +600,9 @@ export function CasosClient({
     <>
       {/* ── BLOQUE 1 — HERO ───────────────────────────────────────────────── */}
       <section
-        className="relative bg-hueso overflow-hidden"
-        style={{ paddingTop: "clamp(120px, 20vw, 160px)", paddingBottom: 80 }}
+        // Celular: el hero arranca cerca del header (antes 120px de aire
+        // vacío antes del título). Desde md, los valores de siempre.
+        className="relative overflow-hidden bg-hueso pb-14 pt-12 md:pb-20 md:pt-[clamp(120px,20vw,160px)]"
       >
         <TextureOverlay texture="paperGrain" opacity={0.25} />
         <div className="relative max-w-7xl mx-auto px-6 lg:px-12">
@@ -660,7 +661,7 @@ export function CasosClient({
             variants={statsStagger}
             initial="hidden"
             animate="visible"
-            className="mt-[60px] grid grid-cols-2 gap-8 sm:flex sm:gap-0"
+            className="mt-10 grid grid-cols-2 gap-x-6 gap-y-7 sm:mt-[60px] sm:flex sm:gap-0"
           >
             {STATS.map((s, i) => (
               <motion.div
@@ -698,7 +699,7 @@ export function CasosClient({
       <EstrategiaEnAccion content={content?.estrategia} scales={scales} />
 
       {/* ── BLOQUE 3 — HISTORIAL DE APARICIONES ───────────────────────────── */}
-      <section className="bg-hueso-oscuro" style={{ paddingTop: 100, paddingBottom: 100 }}>
+      <section className="bg-hueso-oscuro py-14 md:py-[100px]">
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
           {/* Header + toggle all */}
@@ -740,7 +741,7 @@ export function CasosClient({
             viewport={viewportOnce}
             // En el teléfono la fila scrollea de costado (como los filtros de
             // /campanas): con 13 clientes en varias filas ocupaba media pantalla.
-            className="no-scrollbar -mx-6 mb-14 flex gap-3 overflow-x-auto px-6 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+            className="no-scrollbar -mx-6 mb-8 flex gap-3 overflow-x-auto px-6 pb-1 sm:mx-0 sm:mb-14 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {clientsData.map(({ client }) => (
               <motion.div key={client.slug} variants={fadeUp} className="shrink-0">
@@ -770,7 +771,7 @@ export function CasosClient({
       {newsletter}
 
       {/* ── BLOQUE 4 — CTA ────────────────────────────────────────────────── */}
-      <section className="bg-bordo" style={{ paddingTop: 100, paddingBottom: 100 }}>
+      <section className="bg-bordo py-16 md:py-[100px]">
         <motion.div
           variants={fadeUpStagger}
           initial="hidden"

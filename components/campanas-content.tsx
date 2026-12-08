@@ -27,11 +27,8 @@ function CampanaHero({ content: c, scales }: { content: SectionContent; scales?:
 
   return (
     <section
-      className="relative bg-hueso overflow-hidden"
-      style={{
-        paddingTop:    "clamp(80px, 12vh, 140px)",
-        paddingBottom: "clamp(60px, 8vh, 100px)",
-      }}
+      // Celular: menos aire arriba del título (antes ~100px después del nav).
+      className="relative overflow-hidden bg-hueso pb-12 pt-12 md:pb-[clamp(60px,8vh,100px)] md:pt-[clamp(80px,12vh,140px)]"
     >
       <TextureOverlay texture="paperGrain" opacity={0.2} />
       <div
@@ -452,7 +449,7 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
   )
 
   return (
-    <section className="bg-hueso-oscuro py-20 lg:py-24">
+    <section className="bg-hueso-oscuro py-14 md:py-20 lg:py-24">
       <div className="max-w-7xl mx-auto" style={{ padding: "0 clamp(20px, 5vw, 64px)" }}>
 
         <motion.div
@@ -460,7 +457,7 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="flex flex-col mb-12"
+          className="mb-8 flex flex-col md:mb-12"
         >
           <motion.p
             variants={fadeUp}
@@ -712,10 +709,9 @@ function CierreCard({
 function CampanaCta({ content: c, scales }: { content: SectionContent; scales?: FieldScaleMap }) {
   return (
     <section
-      className="relative"
+      className="relative py-14 md:py-20"
       style={{
         background: "radial-gradient(ellipse at 25% 40%, rgba(140,26,53,0.35) 0%, transparent 65%), var(--color-bordo)",
-        padding:    "80px 0",
       }}
     >
       <motion.div
@@ -734,7 +730,7 @@ function CampanaCta({ content: c, scales }: { content: SectionContent; scales?: 
           {c.title}
         </motion.h2>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-2 md:gap-5">
           <CierreCard
             title={c.medios_title}
             desc={c.medios_desc}

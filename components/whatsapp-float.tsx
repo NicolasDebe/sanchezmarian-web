@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { IconWhatsApp } from "@/components/ui/icon-whatsapp"
 import { WHATSAPP_HREF } from "@/lib/constants"
+import { OVERLAY_EVENT } from "@/lib/use-scroll-lock"
 
 /**
  * Botón flotante de WhatsApp, global a todo el sitio público (se monta en
@@ -31,7 +32,21 @@ export function WhatsAppFloat() {
   const [hovered, setHovered] = useState(false)
   const [liftForBar, setLiftForBar] = useState(false)
   const [inContactZone, setInContactZone] = useState(false)
+  // Menú o buscador abiertos (a pantalla completa): el botón se esconde.
+  const [overlayOpen, setOverlayOpen] = useState(false)
   const pathname = usePathname()
+
+  useEffect(() => {
+    const open = new Set<string>()
+    const onOverlay = (e: Event) => {
+      const { id, open: isOpen } = (e as CustomEvent<{ id: string; open: boolean }>).detail
+      if (isOpen) open.add(id)
+      else open.delete(id)
+      setOverlayOpen(open.size > 0)
+    }
+    window.addEventListener(OVERLAY_EVENT, onOverlay)
+    return () => window.removeEventListener(OVERLAY_EVENT, onOverlay)
+  }, [])
 
   // Entrada diferida 1.5s tras la carga.
   useEffect(() => {
@@ -101,7 +116,7 @@ export function WhatsAppFloat() {
 
   return (
     <AnimatePresence>
-      {mounted && !inContactZone && (
+      {mounted && !inContactZone && !overlayOpen && (
         <motion.a
           href={WHATSAPP_HREF}
           target="_blank"

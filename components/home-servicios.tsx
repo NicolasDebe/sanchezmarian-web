@@ -5,6 +5,7 @@ import Link from "next/link"
 import { EASE_EXPO } from "@/lib/animations"
 import { fallbacksFor } from "@/lib/servicios-schema"
 import { ServiceFeatureCard } from "@/components/servicios/service-feature-card"
+import { SnapRail } from "@/components/ui/snap-rail"
 import { fsStyle, type FieldScale, type FieldScaleMap } from "@/lib/text-size"
 
 /**
@@ -79,7 +80,7 @@ export function HomeServicios({
     // Mismo fondo que «Cómo trabajamos» y sin padding superior: en el home va
     // pegada al método y se lee como su continuación (la vidriera no tiene
     // encabezado propio). scroll-mt por el nav fijo al llegar por #servicios.
-    <section id="servicios" className="scroll-mt-24 bg-hueso-oscuro pb-20 lg:pb-28">
+    <section id="servicios" className="scroll-mt-24 bg-hueso-oscuro pb-16 md:pb-20 lg:pb-28">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
         <motion.div
@@ -87,13 +88,16 @@ export function HomeServicios({
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT}
-          className="flex flex-col gap-8"
+          className="flex flex-col gap-6 md:gap-8"
         >
 
-          {/* ── GRID 2x2 (mobile: 1 columna) — mismas cards que /servicios ── */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+          {/* ── GRID 2x2 — mismas cards que /servicios. En el celular es un
+              carril deslizable (SnapRail): las 4 tarjetas apiladas ocupaban
+              casi dos pantallas antes del botón. El texto se corta a 5
+              renglones: la tarjeta lleva a /servicios, donde está completo. ── */}
+          <SnapRail label="Servicios" gridClassName="md:grid md:grid-cols-2 md:gap-6">
             {cards.map((s) => (
-              <motion.div key={s.anchor} variants={itemVariants}>
+              <motion.div key={s.anchor} variants={itemVariants} className="h-full">
                 <Link href={`/servicios#${s.anchor}`} className="group block h-full rounded-2xl transition-[transform,box-shadow] duration-300 ease-out md:hover:-translate-y-0.5 md:hover:shadow-[0_18px_40px_-24px_rgba(102,0,31,0.35)]">
                   <ServiceFeatureCard className="flex h-full flex-col">
                     <span aria-hidden className="mb-5 h-px w-8 bg-dorado" />
@@ -112,13 +116,13 @@ export function HomeServicios({
                       {s.title}
                     </h3>
                     <p
-                      className="font-sans text-gris-bordo"
+                      className="line-clamp-5 font-sans text-gris-bordo md:line-clamp-none"
                       {...fsStyle(scales?.[`${s.section}.intro`], { fontSize: "var(--fs-body)", lineHeight: "var(--lh-base)", marginTop: 16 }, `${s.section}.intro`)}
                     >
                       {s.desc}
                     </p>
                     <span
-                      className="mt-6 inline-flex items-center gap-2 font-mono uppercase text-bordo"
+                      className="mt-auto inline-flex items-center gap-2 pt-6 font-mono uppercase text-bordo"
                       style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.16em" }}
                     >
                       Ver más
@@ -128,7 +132,7 @@ export function HomeServicios({
                 </Link>
               </motion.div>
             ))}
-          </div>
+          </SnapRail>
 
           {/* ── CTA: ver todos los servicios ── */}
           <motion.div variants={itemVariants} className="flex justify-center pt-2">

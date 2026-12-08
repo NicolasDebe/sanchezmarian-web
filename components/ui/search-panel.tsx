@@ -15,6 +15,7 @@
  *    aria-activedescendant. Enter navega, Esc cierra.
  */
 
+import { useScrollLock, announceOverlay } from "@/lib/use-scroll-lock"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -291,14 +292,12 @@ function SearchDialog({
     }
   }, [index])
 
-  // Bloquea el scroll del fondo mientras el panel está abierto (mismo patrón
-  // que el menú mobile del Navbar).
+  // Bloquea el scroll del fondo mientras el panel está abierto. Sobre <html>,
+  // no sobre <body>: ver lib/use-scroll-lock.ts (el header sticky saltaba).
+  useScrollLock(true)
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = prevOverflow
-    }
+    announceOverlay("search", true)
+    return () => announceOverlay("search", false)
   }, [])
 
   const groups: SearchGroup[] = useMemo(

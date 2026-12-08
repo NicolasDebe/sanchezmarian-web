@@ -125,7 +125,7 @@ export function ContactoContent({
       <ContactoHero c={hero} scales={scales} />
 
       {/* ── Contacto principal ── */}
-      <section data-wa-float-hide className="bg-hueso-oscuro py-20 lg:py-28">
+      <section data-wa-float-hide className="bg-hueso-oscuro py-14 md:py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-16 lg:gap-20 items-start">
 
           {/* Izquierda — info */}

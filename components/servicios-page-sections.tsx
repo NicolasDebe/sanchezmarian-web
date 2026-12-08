@@ -9,6 +9,9 @@ import { TextureOverlay } from "@/components/ui/texture-overlay"
 import { IsotipoInfinito } from "@/components/ui/isotipo-infinito"
 import { DrawnLine } from "@/components/ui/drawn-line"
 import { ServiceFeatureCard } from "@/components/servicios/service-feature-card"
+import { SnapRail } from "@/components/ui/snap-rail"
+import { MobileDisclosure } from "@/components/ui/mobile-disclosure"
+import { SectionChipNav } from "@/components/ui/section-chip-nav"
 import { Conexiones } from "@/components/conexiones"
 import { ResenasPreview } from "@/components/resenas-preview"
 import type { PublicTestimonial } from "@/lib/testimonials"
@@ -28,6 +31,15 @@ function lines(raw?: string): string[] {
 function paragraphs(raw?: string): string[] {
   return (raw ?? "").split(/\n{2,}/).map((s) => s.trim()).filter(Boolean)
 }
+/* Rótulo corto para el índice de secciones: el título hasta el primer « y »
+   («Relaciones públicas y eventos» → «Relaciones públicas»). Sale del título
+   editable, así nunca queda desactualizado si Marian lo cambia. */
+function shortLabel(raw?: string): string {
+  const t = (raw ?? "").replace(/[.:]+$/, "").trim()
+  const cut = t.split(/\s+y\s+/i)[0].trim()
+  const base = cut.length >= 4 ? cut : t
+  return base.charAt(0).toUpperCase() + base.slice(1)
+}
 
 /* ════════════════════════════════════════════════════════════════════════
    SECCIÓN 1 — HERO (se mantiene el diseño existente aprobado por el cliente).
@@ -44,15 +56,17 @@ function HeroSection({ hero, scales }: { hero: Record<string, string>; scales?: 
 
   return (
     <section
-      className="relative flex min-h-[80vh] flex-col justify-center overflow-hidden bg-hueso sm:min-h-[90vh]"
-      style={{ paddingInline: PAD_X, paddingBlock: "120px 96px" }}
+      // En el celular el hero mide lo que su texto (antes ocupaba 80% de la
+      // pantalla con aire vacío y el isotipo debajo); desde md, como siempre.
+      className="relative flex flex-col justify-center overflow-hidden bg-hueso pb-12 pt-10 md:min-h-[90vh] md:pb-24 md:pt-[120px]"
+      style={{ paddingInline: PAD_X }}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(110% 80% at 100% 0%, var(--color-arena) 0%, transparent 55%)", opacity: 0.4 }} />
       <TextureOverlay texture="paperGrain" opacity={0.14} />
 
       <div className="relative mx-auto grid w-full items-center gap-x-12 gap-y-14 lg:grid-cols-[1fr_auto]" style={{ maxWidth: 1180 }}>
         <div>
-          <motion.div {...satellite(0)} className="mb-7">
+          <motion.div {...satellite(0)} className="mb-5 md:mb-7">
             <span
               className="inline-flex items-center gap-2 rounded-full border border-dorado/60 bg-arena/40 font-mono uppercase text-bordo"
               {...fsStyle(scales?.["hero.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.2em", padding: "8px 16px" }, "hero.eyebrow")}
@@ -62,12 +76,12 @@ function HeroSection({ hero, scales }: { hero: Record<string, string>; scales?: 
             </span>
           </motion.div>
 
-          <motion.div aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reduced ? 0 : 0.7, ease: EASE, delay: reduced ? 0 : satelliteDelay + 0.05 }} className="mb-8 h-px origin-left bg-dorado" style={{ width: "clamp(60px, 10vw, 120px)" }} />
+          <motion.div aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reduced ? 0 : 0.7, ease: EASE, delay: reduced ? 0 : satelliteDelay + 0.05 }} className="mb-6 h-px origin-left bg-dorado md:mb-8" style={{ width: "clamp(60px, 10vw, 120px)" }} />
 
           <HeroWords text={hero.h1} as="h1" className="font-playfair font-bold text-negro-bordo" {...fsStyle(scales?.["hero.h1"], { fontSize: "calc(clamp(36px, 5.4vw, 88px) * var(--text-scale))", lineHeight: "var(--lh-tight)", letterSpacing: "-0.03em", maxWidth: "18ch" }, "hero.h1")} />
 
           {description && (
-            <motion.div {...satellite(0.15)} className="mt-8 font-sans text-gris-bordo" {...fsStyle(scales?.["hero.description"], { fontSize: "calc(clamp(16px, 1.4vw, 20px) * var(--text-scale))", lineHeight: "var(--lh-base)", maxWidth: 560 }, "hero.description")}>
+            <motion.div {...satellite(0.15)} className="mt-6 font-sans text-gris-bordo md:mt-8" {...fsStyle(scales?.["hero.description"], { fontSize: "calc(clamp(16px, 1.4vw, 20px) * var(--text-scale))", lineHeight: "var(--lh-base)", maxWidth: 560 }, "hero.description")}>
               <RichText html={description} className="rich-inline" />
             </motion.div>
           )}
@@ -75,7 +89,7 @@ function HeroSection({ hero, scales }: { hero: Record<string, string>; scales?: 
 
         <motion.div
           {...satellite(0.1)}
-          className="flex flex-col items-start gap-6 lg:items-center lg:pl-8"
+          className="hidden flex-col items-start gap-6 md:flex lg:items-center lg:pl-8"
           style={{ color: "var(--color-bordo)" }}
         >
           <IsotipoInfinito size="hero" color="var(--color-bordo)" />
@@ -86,7 +100,7 @@ function HeroSection({ hero, scales }: { hero: Record<string, string>; scales?: 
         </motion.div>
       </div>
 
-      <motion.span aria-hidden {...satellite(0.25)} className="absolute font-mono uppercase text-bordo/55" style={{ bottom: 36, right: "clamp(28px, 6vw, 96px)", fontSize: "var(--fs-eyebrow)", letterSpacing: "0.22em" }}>
+      <motion.span aria-hidden {...satellite(0.25)} className="absolute hidden font-mono uppercase text-bordo/55 md:block" style={{ bottom: 36, right: "clamp(28px, 6vw, 96px)", fontSize: "var(--fs-eyebrow)", letterSpacing: "0.22em" }}>
         Estrategia en Comunicación
       </motion.span>
     </section>
@@ -122,16 +136,27 @@ function BlockTitle({ children, scale, fkey }: { children: ReactNode; scale?: Fi
   )
 }
 /* Label: DM Mono uppercase --bordo opacity 0.7. */
-function Label({ children, scale, fkey }: { children: ReactNode; scale?: FieldScale; fkey?: string }) {
+function Label({ children, scale, fkey, as: Tag = "p" }: { children: ReactNode; scale?: FieldScale; fkey?: string; as?: "p" | "span" }) {
   return (
-    <p
-      className="font-mono uppercase text-bordo/70"
+    <Tag
+      className="block font-mono uppercase text-bordo/70"
       {...fsStyle(scale, { fontSize: "var(--fs-micro)", letterSpacing: "0.18em" }, fkey)}
     >
       {children}
-    </p>
+    </Tag>
   )
 }
+/* Título de desplegable en el celular para los bloques cuyo encabezado en
+   escritorio es solo una etiqueta mono («El trabajo incluye»): en el teléfono
+   esa etiqueta diminuta no se leía como algo que se puede abrir. */
+function DisclosureTitle({ children }: { children: ReactNode }) {
+  return (
+    <span className="block font-sans font-medium text-negro-bordo" style={{ fontSize: "calc(16px * var(--text-scale))", lineHeight: 1.35 }}>
+      {children}
+    </span>
+  )
+}
+
 /* Párrafos de introducción de sección: DM Sans 16px --gris-bordo. El tamaño
    (scale) se aplica al contenedor: los <p> heredan el --text-scale local. */
 function Intro({ text, scale, fkey }: { text?: string; scale?: FieldScale; fkey?: string }) {
@@ -170,7 +195,7 @@ function DashList({ items, twoCol, scale, fkey }: { items?: string; twoCol?: boo
    `id` habilita anchors (p.ej. #servicio-1) con offset para el nav fijo. */
 function Section({ bg, id, children }: { bg: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} className={`${bg} py-14 md:py-24 scroll-mt-24 md:scroll-mt-28`} style={{ paddingInline: PAD_X }}>
+    <section id={id} className={`${bg} py-12 md:py-24 scroll-mt-[124px] md:scroll-mt-[132px] lg:scroll-mt-28`} style={{ paddingInline: PAD_X }}>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -209,16 +234,18 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
     items: c[`pilar_${n}_items`],
   }))
   return (
-    <Section bg="bg-arena">
+    <Section bg="bg-arena" id="pilares">
       <div style={{ maxWidth: 760 }}>
         <Eyebrow scale={scales?.["pilares.eyebrow"]} fkey="pilares.eyebrow">{c.eyebrow}</Eyebrow>
         <GoldLine />
         <BlockTitle scale={scales?.["pilares.title"]} fkey="pilares.title">{c.title}</BlockTitle>
       </div>
 
-      <div className="mt-12 grid gap-4 md:mt-14 md:grid-cols-3 md:gap-6">
+      {/* En el celular los 3 pilares pasan de costado (carril deslizable). */}
+      <div className="mt-8 md:mt-14">
+        <SnapRail label="Pilares del servicio" gridClassName="md:grid md:grid-cols-3 md:gap-6">
         {pilares.map((p) => (
-          <ServiceFeatureCard key={p.n} className="flex flex-col">
+          <ServiceFeatureCard key={p.n} className="flex h-full flex-col">
             <span aria-hidden className="mb-5 h-px w-8 bg-dorado" />
             <p
               className="font-playfair font-bold text-negro-bordo"
@@ -229,13 +256,14 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
             <DashList items={p.items} scale={scales?.[`pilares.pilar_${p.n}_items`]} fkey={`pilares.pilar_${p.n}_items`} />
           </ServiceFeatureCard>
         ))}
+        </SnapRail>
       </div>
 
       {/* La nota final (intro_note) es la bisagra hacia el catálogo. */}
       <RichText
         html={c.intro_note}
-        className="rich-inline font-sans italic text-gris-bordo text-center"
-        style={{ fontSize: "var(--fs-body)", lineHeight: 1.75, maxWidth: 720, margin: "56px auto 0" }}
+        className="rich-inline mt-10 font-sans italic text-gris-bordo text-center md:mt-14"
+        style={{ fontSize: "var(--fs-body)", lineHeight: 1.75, maxWidth: 720, marginInline: "auto" }}
         scale={scales?.["pilares.intro_note"]}
         fkey="pilares.intro_note"
       />
@@ -254,25 +282,33 @@ function Bloque01({ c, scales }: { c: Record<string, string>; scales?: FieldScal
   return (
     <Section bg="bg-hueso" id="servicio-1">
       <BlockHeader c={c} section="servicio_01" scales={scales} />
-      <div className="mt-12">
+      <div className="mt-10 md:mt-12">
         <Label scale={scales?.["servicio_01.includes_label"]} fkey="servicio_01.includes_label">{c.includes_label}</Label>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
+        {/* Celular: desplegables (título a la vista, detalle a un toque). */}
+        <div className="mt-4 grid gap-3 md:mt-6 md:grid-cols-2 md:gap-6">
           {points.map((p) => (
-            <ServiceFeatureCard key={p.n}>
-              <span aria-hidden className="mb-4 block h-1.5 w-1.5 rounded-full bg-dorado" />
+            <MobileDisclosure
+              key={p.n}
+              bodyClassName="md:mt-2"
+              header={
+                <>
+                  <span aria-hidden className="mb-4 hidden h-1.5 w-1.5 rounded-full bg-dorado md:block" />
+                  <span
+                    className="block font-sans font-medium text-negro-bordo"
+                    {...fsStyle(scales?.[`servicio_01.sub_${p.n}_title`], { fontSize: "calc(18px * var(--text-scale))", lineHeight: 1.3 }, `servicio_01.sub_${p.n}_title`)}
+                  >
+                    {p.title}
+                  </span>
+                </>
+              }
+            >
               <p
-                className="font-sans font-medium text-negro-bordo"
-                {...fsStyle(scales?.[`servicio_01.sub_${p.n}_title`], { fontSize: "calc(18px * var(--text-scale))", lineHeight: 1.3 }, `servicio_01.sub_${p.n}_title`)}
-              >
-                {p.title}
-              </p>
-              <p
-                className="mt-2 font-sans text-gris-bordo"
+                className="font-sans text-gris-bordo"
                 {...fsStyle(scales?.[`servicio_01.sub_${p.n}_desc`], { fontSize: "var(--fs-body)", lineHeight: 1.7 }, `servicio_01.sub_${p.n}_desc`)}
               >
                 {p.desc}
               </p>
-            </ServiceFeatureCard>
+            </MobileDisclosure>
           ))}
         </div>
       </div>
@@ -297,15 +333,19 @@ function TitledCard({
   itemsField: string
 }) {
   return (
-    <ServiceFeatureCard>
-      <p
-        className="font-playfair font-bold text-negro-bordo"
-        {...fsStyle(scales?.[`${section}.${titleField}`], { fontSize: "var(--fs-lead)", lineHeight: 1.2, marginBottom: 20 }, `${section}.${titleField}`)}
-      >
-        {title}
-      </p>
+    <MobileDisclosure
+      bodyClassName="md:mt-5"
+      header={
+        <span
+          className="block font-playfair font-bold text-negro-bordo"
+          {...fsStyle(scales?.[`${section}.${titleField}`], { fontSize: "var(--fs-lead)", lineHeight: 1.2 }, `${section}.${titleField}`)}
+        >
+          {title}
+        </span>
+      }
+    >
       <DashList items={items} scale={scales?.[`${section}.${itemsField}`]} fkey={`${section}.${itemsField}`} />
-    </ServiceFeatureCard>
+    </MobileDisclosure>
   )
 }
 
@@ -316,16 +356,18 @@ function Bloque02({ c, scales }: { c: Record<string, string>; scales?: FieldScal
   return (
     <Section bg="bg-arena" id="servicio-2">
       <BlockHeader c={c} section="servicio_02" scales={scales} />
-      <div className="mt-10 grid gap-4 md:grid-cols-2 md:gap-6">
+      <div className="mt-8 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-6">
         <TitledCard title={c.organica_label} items={c.organica_items} scales={scales} section="servicio_02" titleField="organica_label" itemsField="organica_items" />
         <TitledCard title={c.pautada_label} items={c.pautada_items} scales={scales} section="servicio_02" titleField="pautada_label" itemsField="pautada_items" />
       </div>
-      <ServiceFeatureCard className="mt-4 md:mt-6">
-        <Label scale={scales?.["servicio_02.includes_label"]} fkey="servicio_02.includes_label">{c.includes_label}</Label>
-        <div className="mt-5">
-          <DashList items={c.includes_items} twoCol scale={scales?.["servicio_02.includes_items"]} fkey="servicio_02.includes_items" />
-        </div>
-      </ServiceFeatureCard>
+      <MobileDisclosure
+        className="mt-3 md:mt-6"
+        bodyClassName="md:mt-5"
+        header={<Label as="span" scale={scales?.["servicio_02.includes_label"]} fkey="servicio_02.includes_label">{c.includes_label}</Label>}
+        mobileHeader={<DisclosureTitle>{c.includes_label}</DisclosureTitle>}
+      >
+        <DashList items={c.includes_items} twoCol scale={scales?.["servicio_02.includes_items"]} fkey="servicio_02.includes_items" />
+      </MobileDisclosure>
     </Section>
   )
 }
@@ -337,37 +379,46 @@ function Bloque03({ c, scales }: { c: Record<string, string>; scales?: FieldScal
   return (
     <Section bg="bg-hueso" id="servicio-3">
       <BlockHeader c={c} section="servicio_03" scales={scales} />
-      <ServiceFeatureCard className="mt-10">
-        <Label scale={scales?.["servicio_03.includes_label"]} fkey="servicio_03.includes_label">{c.includes_label}</Label>
-        <div className="mt-5">
-          <DashList items={c.includes_items} scale={scales?.["servicio_03.includes_items"]} fkey="servicio_03.includes_items" />
-        </div>
-      </ServiceFeatureCard>
+      <MobileDisclosure
+        className="mt-8 md:mt-10"
+        bodyClassName="md:mt-5"
+        header={<Label as="span" scale={scales?.["servicio_03.includes_label"]} fkey="servicio_03.includes_label">{c.includes_label}</Label>}
+        mobileHeader={<DisclosureTitle>{c.includes_label}</DisclosureTitle>}
+      >
+        <DashList items={c.includes_items} scale={scales?.["servicio_03.includes_items"]} fkey="servicio_03.includes_items" />
+      </MobileDisclosure>
 
       {c.closing?.trim() && (
         <p
-          className="mt-7 font-sans italic text-gris-bordo"
+          className="mt-6 font-sans italic text-gris-bordo md:mt-7"
           {...fsStyle(scales?.["servicio_03.closing"], { fontSize: "var(--fs-body-lg)", lineHeight: "var(--lh-relaxed)", maxWidth: 820 }, "servicio_03.closing")}
         >
           {c.closing}
         </p>
       )}
 
-      <ServiceFeatureCard className="mt-4 md:mt-6">
-        <Label scale={scales?.["servicio_03.sub_label"]} fkey="servicio_03.sub_label">{c.sub_label}</Label>
-        <p
-          className="mt-3 font-playfair font-bold text-negro-bordo"
-          {...fsStyle(scales?.["servicio_03.sub_title"], { fontSize: "var(--fs-lead)", lineHeight: 1.2 }, "servicio_03.sub_title")}
-        >
-          {c.sub_title}
-        </p>
+      <MobileDisclosure
+        className="mt-3 md:mt-6"
+        bodyClassName="md:mt-3"
+        header={
+          <>
+            <Label as="span" scale={scales?.["servicio_03.sub_label"]} fkey="servicio_03.sub_label">{c.sub_label}</Label>
+            <span
+              className="mt-2 block font-playfair font-bold text-negro-bordo md:mt-3"
+              {...fsStyle(scales?.["servicio_03.sub_title"], { fontSize: "var(--fs-lead)", lineHeight: 1.2 }, "servicio_03.sub_title")}
+            >
+              {c.sub_title}
+            </span>
+          </>
+        }
+      >
         {/* El fkey va en el contenedor: los párrafos heredan el --text-scale local. */}
-        <div className="mt-3 flex flex-col gap-4" {...fsStyle(scales?.["servicio_03.sub_desc"], undefined, "servicio_03.sub_desc")}>
+        <div className="flex flex-col gap-4" {...fsStyle(scales?.["servicio_03.sub_desc"], undefined, "servicio_03.sub_desc")}>
           {paragraphs(c.sub_desc).map((p, i) => (
             <p key={i} className="font-sans text-gris-bordo" style={{ fontSize: "var(--fs-body-lg)", lineHeight: "var(--lh-relaxed)" }}>{p}</p>
           ))}
         </div>
-      </ServiceFeatureCard>
+      </MobileDisclosure>
     </Section>
   )
 }
@@ -379,7 +430,7 @@ function Bloque04({ c, scales }: { c: Record<string, string>; scales?: FieldScal
   return (
     <Section bg="bg-arena" id="servicio-4">
       <BlockHeader c={c} section="servicio_04" scales={scales} />
-      <div className="mt-10 grid gap-4 md:grid-cols-2 md:gap-6">
+      <div className="mt-8 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-6">
         <TitledCard title={c.oratoria_label} items={c.oratoria_items} scales={scales} section="servicio_04" titleField="oratoria_label" itemsField="oratoria_items" />
         <TitledCard title={c.imagen_label} items={c.imagen_items} scales={scales} section="servicio_04" titleField="imagen_label" itemsField="imagen_items" />
       </div>
@@ -480,11 +531,25 @@ export function ServiciosPageSections({
   return (
     <>
       <HeroSection hero={hero} scales={scales} />
-      <PilaresSection c={pilares} scales={scales} />
-      <Bloque01 c={s1} scales={scales} />
-      <Bloque02 c={s2} scales={scales} />
-      <Bloque03 c={s3} scales={scales} />
-      <Bloque04 c={s4} scales={scales} />
+      {/* Índice fijo de secciones (celular y tablet): queda pegado bajo el
+          header mientras se recorren los pilares y los 4 servicios. */}
+      <div>
+        <SectionChipNav
+          label="Ir a una sección de servicios"
+          items={[
+            { id: "pilares", label: shortLabel(pilares.eyebrow) || "Pilares" },
+            { id: "servicio-1", label: shortLabel(s1.title) },
+            { id: "servicio-2", label: shortLabel(s2.title) },
+            { id: "servicio-3", label: shortLabel(s3.title) },
+            { id: "servicio-4", label: shortLabel(s4.title) },
+          ].filter((it) => it.label)}
+        />
+        <PilaresSection c={pilares} scales={scales} />
+        <Bloque01 c={s1} scales={scales} />
+        <Bloque02 c={s2} scales={scales} />
+        <Bloque03 c={s3} scales={scales} />
+        <Bloque04 c={s4} scales={scales} />
+      </div>
       {/* Conexiones al fondo (fondo hueso: Bloque04 arena → hueso → CTA bordó). */}
       <Conexiones connections={connections} bg="bg-hueso" content={conexionesCopy} scales={globalScales} />
       {/* Reseñas: hueso-oscuro para no repetir el hueso de Conexiones antes

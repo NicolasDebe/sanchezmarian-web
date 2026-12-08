@@ -181,12 +181,12 @@ export function CtaFinal({
     <section
       id="contacto"
       data-wa-float-hide
-      className="relative py-20 lg:py-28"
+      className="relative py-14 md:py-20 lg:py-28"
       style={{
         background: "radial-gradient(ellipse at 25% 40%, rgba(140,26,53,0.35) 0%, transparent 65%), var(--color-bordo)",
       }}
     >
-<div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-14 px-6 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:px-12">
+<div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-6 md:gap-14 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:px-12">
 
         {/* ── IZQUIERDA — título, texto y canales ──
             Un solo bloque de datos: antes había tres tarjetas arriba y debajo
@@ -217,13 +217,13 @@ export function CtaFinal({
           {/* Canales: filas enlazadas, editables desde home.contact. La fila
               «Formulario» solo tiene sentido en celular, donde el formulario
               queda debajo; en escritorio está al lado y se oculta. */}
-          <motion.ul variants={fadeUp} className="mt-10 border-t border-hueso/15">
+          <motion.ul variants={fadeUp} className="mt-8 border-t border-hueso/15 md:mt-10">
             {cards.map((card) => (
               <li key={card.key} className={card.key === "form" ? "lg:hidden" : undefined}>
                 <a
                   href={card.href}
                   {...(card.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex items-center gap-4 border-b border-hueso/15 py-5 transition-colors duration-300 hover:border-hueso/35 sm:gap-5"
+                  className="group flex items-center gap-4 border-b border-hueso/15 py-4 transition-colors md:py-5 duration-300 hover:border-hueso/35 sm:gap-5"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-hueso/20 bg-hueso/[0.06] text-hueso transition-colors duration-300 group-hover:border-hueso group-hover:bg-hueso group-hover:text-bordo">
                     <card.Icon size={18} strokeWidth={1.5} />

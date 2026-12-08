@@ -25,8 +25,8 @@ function BlogHero({ content: c, scales }: { content: SectionContent; scales?: Fi
 
   return (
     <section
-      className="relative overflow-hidden bg-hueso"
-      style={{ paddingTop: "clamp(80px, 12vh, 140px)", paddingBottom: "clamp(48px, 7vh, 80px)" }}
+      className="relative overflow-hidden bg-hueso [--hero-pt:48px] md:[--hero-pt:clamp(80px,12vh,140px)]"
+      style={{ paddingTop: "var(--hero-pt)", paddingBottom: "clamp(48px, 7vh, 80px)" }}
     >
       <TextureOverlay texture="paperGrain" opacity={0.2} />
       <div className="relative mx-auto max-w-7xl" style={{ padding: "0 clamp(20px, 5vw, 64px)" }}>

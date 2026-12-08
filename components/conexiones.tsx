@@ -29,7 +29,7 @@ export function Conexiones({
   const c = { ...globalFallbacksFor("conexiones"), ...content }
 
   return (
-    <section className={`${bg} py-20 lg:py-28`}>
+    <section className={`${bg} py-14 md:py-20 lg:py-28`}>
       <div className="mx-auto flex max-w-7xl flex-col items-center px-6 text-center lg:px-12">
 
         {/* Eyebrow */}
@@ -41,7 +41,7 @@ export function Conexiones({
         </p>
 
         {/* Línea dorada */}
-        <span aria-hidden className="my-6 h-px bg-dorado" style={{ width: 40 }} />
+        <span aria-hidden className="my-5 h-px bg-dorado md:my-6" style={{ width: 40 }} />
 
         {/* Título con acento italic --bordo */}
         <h2
@@ -63,7 +63,7 @@ export function Conexiones({
         {/* Pills. Sin efecto al pasar el mouse: no son links, y el relleno
             bordó al hover las hacía parecer botones. max-w-2xl reparte las
             filas parejas (antes quedaba una sola píldora en la última). */}
-        <ul className="mx-auto mt-12 flex max-w-2xl flex-wrap justify-center gap-3">
+        <ul className="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-2.5 md:mt-12 md:gap-3">
           {connections.map((item) => (
             <li key={item.id}>
               <span

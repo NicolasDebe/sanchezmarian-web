@@ -92,7 +92,7 @@ export function Clientes({
         initial={{ opacity: 0, y: 16 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.65, ease: EASE }}
-        className="text-center mb-10 lg:mb-12"
+        className="text-center mb-8 md:mb-10 lg:mb-12"
       >
         <p
           className="font-mono uppercase mb-3"
@@ -138,7 +138,7 @@ export function Clientes({
         variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.04, delayChildren: 0.25 } } }}
         // --logo-s escala los logos con la celda (2 columnas en el teléfono,
         // 3 en tablet, 4 en escritorio).
-        className="mx-auto grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-dorado/30 bg-dorado/25 [--logo-s:0.62] sm:grid-cols-3 sm:[--logo-s:0.8] lg:grid-cols-4 lg:[--logo-s:1]"
+        className="mx-auto grid max-w-6xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-dorado/30 bg-dorado/25 [--logo-s:0.5] sm:[--logo-s:0.8] lg:grid-cols-4 lg:[--logo-s:1]"
         aria-label="Marcas acompañadas"
       >
         {LOGOS.map((logo) => (
@@ -148,7 +148,7 @@ export function Clientes({
               hidden: { opacity: 0, y: 10 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
             }}
-            className="group flex h-[108px] items-center justify-center bg-white px-6 sm:h-[128px] lg:h-[150px] lg:px-10"
+            className="group flex h-[88px] items-center justify-center bg-white px-3 sm:h-[128px] sm:px-6 lg:h-[150px] lg:px-10"
           >
             <Image
               src={logo.img}

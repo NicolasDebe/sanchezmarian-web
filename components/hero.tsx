@@ -6,6 +6,7 @@ import { MapPin, ArrowRight } from "lucide-react"
 import { fallbacksFor } from "@/lib/home-schema"
 import { springSnappy } from "@/lib/animations"
 import { RichText } from "@/components/ui/RichText"
+import { hasHtmlTags, plainToHtml } from "@/lib/rich-text"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 import { HeroWords, heroSatelliteDelay, useHeroSatellite } from "@/components/ui/hero-reveal"
 import heroMarian from "@/public/images/hero-marian.jpg"
@@ -25,6 +26,27 @@ export function Hero({ content, scales }: { content?: Record<string, string>; sc
   )
 }
 
+/**
+ * Separa el primer bloque del subtítulo (HTML del CMS o texto plano) del
+ * resto, para intercalar los botones en el celular. `short` decide si el
+ * primer párrafo es lo bastante breve para ir destacado como bajada.
+ */
+function splitLead(raw?: string): { first: string; rest: string; short: boolean } {
+  const html = (raw ?? "").trim()
+  if (!html) return { first: "", rest: "", short: false }
+  const normalized = hasHtmlTags(html) ? html : plainToHtml(html)
+  const end = normalized.search(/<\/(p|ul|ol|blockquote|h[2-4])>/i)
+  if (end === -1) return { first: normalized, rest: "", short: plainLength(normalized) <= 180 }
+  const close = normalized.indexOf(">", end) + 1
+  const first = normalized.slice(0, close)
+  const rest = normalized.slice(close).trim()
+  return { first, rest, short: plainLength(first) <= 180 }
+}
+
+function plainLength(html: string): number {
+  return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().length
+}
+
 /* ════════════════════════════════════════════════════════════════════════
    MOBILE (md:hidden) — layout dedicado: imagen COMPLETA (aspect 3:2, sin
    crop) con el H1 superpuesto sobre la zona blanca de las cortinas; debajo,
@@ -32,6 +54,7 @@ export function Hero({ content, scales }: { content?: Record<string, string>; sc
    ════════════════════════════════════════════════════════════════════════ */
 function HeroMobile({ c, scales }: { c: Record<string, string>; scales?: FieldScaleMap }) {
   const satellite = useHeroSatellite(heroSatelliteDelay(c.h1))
+  const lead = splitLead(c.subtitle)
 
   return (
     <section className="md:hidden bg-hueso">
@@ -79,94 +102,97 @@ function HeroMobile({ c, scales }: { c: Record<string, string>; scales?: FieldSc
         />
       </div>
 
-      {/* BLOQUE 2 — TEXTO DEBAJO DE LA IMAGEN (satélites del H1) */}
-      <div
-        className="flex flex-col"
-        style={{
-          paddingInline: "24px",
-          paddingTop: "32px",
-          paddingBottom: "48px",
-          gap: "20px",
-        }}
-      >
-        {/* Pill ubicación */}
-        <motion.div {...satellite(0)}>
+      {/* BLOQUE 2 — TEXTO DEBAJO DE LA IMAGEN (satélites del H1).
+          Orden pensado para el teléfono: ubicación + eyebrow, el primer
+          párrafo del subtítulo como bajada, LOS BOTONES, y recién después el
+          resto del subtítulo. Antes los botones quedaban debajo de los cuatro
+          párrafos, casi dos pantallas más abajo. Todo el texto sigue a la
+          vista: solo cambia el orden. */}
+      <div className="flex flex-col px-6 pb-12 pt-7">
+        {/* Pill ubicación + eyebrow (opcional) */}
+        <motion.div {...satellite(0)} className="flex flex-col items-start gap-4">
           <span
-            className="inline-flex items-center gap-2 rounded-2xl border border-bordo/20 bg-bordo/5 font-mono uppercase text-bordo"
+            className="inline-flex items-center gap-2 rounded-full border border-bordo/20 bg-bordo/5 font-mono uppercase text-bordo"
             {...fsStyle(scales?.["hero.location_tag"], {
               fontSize: "var(--fs-eyebrow)",
               letterSpacing: "0.14em",
-              padding: "8px 14px",
+              padding: "7px 13px",
             }, "hero.location_tag")}
           >
             <MapPin size={12} className="shrink-0" aria-hidden />
             {c.location_tag}
           </span>
+
+          {c.eyebrow?.trim() ? (
+            <p
+              className="font-mono uppercase text-gris-bordo"
+              {...fsStyle(scales?.["hero.eyebrow"], {
+                fontSize: "var(--fs-eyebrow)",
+                letterSpacing: "0.16em",
+                lineHeight: 1.6,
+                margin: 0,
+              }, "hero.eyebrow")}
+            >
+              {c.eyebrow}
+            </p>
+          ) : null}
         </motion.div>
 
-        {/* Eyebrow (opcional) */}
-        {c.eyebrow?.trim() ? (
-          <motion.p
-            {...satellite(0.08)}
-            className="font-mono uppercase text-gris-bordo"
-            {...fsStyle(scales?.["hero.eyebrow"], {
-              fontSize: "var(--fs-eyebrow)",
-              letterSpacing: "0.16em",
-              margin: 0,
-            }, "hero.eyebrow")}
-          >
-            {c.eyebrow}
-          </motion.p>
-        ) : null}
-
-        {/* Subtitle (RichText con los 4 párrafos) — color gris-bordo sobre hueso */}
+        {/* Bajada: primer párrafo del subtítulo. Si es corto va en Playfair,
+            como saludo; si Marian lo alarga, vuelve al cuerpo normal. */}
         <motion.div
-          {...satellite(0.15)}
-          className="rich-inline hero-subtitle"
-          {...fsStyle(scales?.["hero.subtitle"], {
-            fontFamily: "var(--font-dm-sans), sans-serif",
-            fontSize: "var(--fs-body)",
-            lineHeight: 1.7,
-            color: "var(--color-gris-bordo)",
-          }, "hero.subtitle")}
+          {...satellite(0.1)}
+          className={`rich-inline mt-6 ${lead.short ? "font-playfair text-negro-bordo" : "font-sans text-gris-bordo"}`}
+          {...fsStyle(scales?.["hero.subtitle"], lead.short
+            ? { fontSize: "calc(1.2rem * var(--text-scale))", lineHeight: 1.45 }
+            : { fontSize: "var(--fs-body)", lineHeight: 1.7 }, "hero.subtitle")}
         >
-          <RichText html={c.subtitle} className="rich-inline" />
+          <RichText html={lead.first} className="rich-inline" />
         </motion.div>
 
-        {/* CTAs — primario pill bordó + secundario outline */}
-        <motion.div
-          {...satellite(0.3)}
-          className="flex flex-col gap-3"
-          style={{ marginTop: "12px" }}
-        >
+        {/* CTAs — lado a lado: primario pill bordó + secundario outline. */}
+        <motion.div {...satellite(0.2)} className="mt-6 grid grid-cols-2 gap-3">
           <motion.a
             href={c.cta_primary_link}
-            whileTap={{ scale: 0.98 }}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-bordo font-sans font-semibold text-hueso"
+            whileTap={{ scale: 0.97 }}
+            className="inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-bordo px-4 text-center font-sans font-semibold leading-tight text-hueso shadow-[0_10px_24px_-14px_rgba(102,0,31,0.8)]"
             {...fsStyle(scales?.["hero.cta_primary_label"], {
-              padding: "14px 28px",
               fontSize: "var(--fs-body)",
-              letterSpacing: "0.02em",
+              letterSpacing: "0.01em",
             }, "hero.cta_primary_label")}
           >
             {c.cta_primary_label}
-            <ArrowRight size={16} aria-hidden />
+            <ArrowRight size={16} aria-hidden className="shrink-0" />
           </motion.a>
 
           <motion.a
             href={c.cta_secondary_link}
-            whileTap={{ scale: 0.98 }}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-bordo bg-transparent font-sans font-semibold text-bordo"
+            whileTap={{ scale: 0.97 }}
+            className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-bordo/50 bg-transparent px-4 text-center font-sans font-semibold leading-tight text-bordo"
             {...fsStyle(scales?.["hero.cta_secondary_label"], {
-              padding: "14px 28px",
               fontSize: "var(--fs-body)",
-              letterSpacing: "0.02em",
+              letterSpacing: "0.01em",
             }, "hero.cta_secondary_label")}
           >
             {c.cta_secondary_label}
-            <ArrowRight size={16} aria-hidden />
           </motion.a>
         </motion.div>
+
+        {/* Resto del subtítulo, con un filete dorado que lo ata a la bajada. */}
+        {lead.rest ? (
+          <motion.div
+            {...satellite(0.3)}
+            className="mt-9 border-l border-dorado/60 pl-5"
+            {...fsStyle(scales?.["hero.subtitle"], {
+              fontFamily: "var(--font-dm-sans), sans-serif",
+              fontSize: "var(--fs-body)",
+              lineHeight: 1.75,
+              color: "var(--color-gris-bordo)",
+            }, "hero.subtitle")}
+          >
+            <RichText html={lead.rest} className="rich-inline" />
+          </motion.div>
+        ) : null}
       </div>
     </section>
   )

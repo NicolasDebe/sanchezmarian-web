@@ -31,8 +31,8 @@ export function Bio({
   const linkedinUrl = social?.linkedin || SOCIAL_LINKS.linkedin
 
   return (
-    <section id="bio" className="bg-hueso-oscuro py-20 lg:py-28">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-28 items-center">
+    <section id="bio" className="bg-hueso-oscuro py-14 md:py-20 lg:py-28">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 lg:gap-28 items-center">
 
         {/* ── IZQUIERDA — foto ── */}
         <motion.div
@@ -42,7 +42,7 @@ export function Bio({
           viewport={{ once: true, margin: "-80px" }}
           className="relative flex justify-center lg:justify-start"
         >
-          <div className="relative w-full max-w-[460px]">
+          <div className="relative w-full max-w-[320px] md:max-w-[460px]">
             {/* Decorative glow behind photo */}
             <div
               className="absolute -bottom-6 -right-6 w-[70%] h-[70%] rounded-full pointer-events-none"
@@ -52,7 +52,7 @@ export function Bio({
               }}
             />
             <TextureCardStyled className="p-2 relative" style={{ zIndex: 1 }}>
-              <div className="relative w-full rounded-[20px] overflow-hidden" style={{ aspectRatio: "3/4" }}>
+              <div className="relative w-full aspect-[4/5] rounded-[20px] overflow-hidden md:aspect-[3/4]">
                 <Image
                   src="/images/NAC_4133.jpg"
                   alt="Marian Sánchez — comunicación con propósito"
@@ -144,17 +144,17 @@ export function Bio({
 
             {/* Seguime también — bloque social más prominente del sitio. Jerarquía
                 deliberadamente menor que el título y el link "Leer más". */}
-            <motion.div variants={fadeUp} className="mt-8 flex flex-col gap-3">
+            <motion.div variants={fadeUp} className="mt-4 flex flex-col gap-3 md:mt-8">
               <p className="font-mono uppercase tracking-wider text-bordo/70" style={{ fontSize: "var(--fs-eyebrow)" }}>
                 Encontrame en
               </p>
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-row">
                 <a
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram de Marian Sánchez"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-bordo/30 px-5 py-3 font-sans text-negro-bordo transition-all duration-[250ms] ease-out hover:bg-bordo hover:text-hueso"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-bordo/30 px-3 py-3 font-sans text-negro-bordo sm:px-5 transition-all duration-[250ms] ease-out hover:bg-bordo hover:text-hueso"
                   style={{ fontSize: "var(--fs-caption)" }}
                 >
                   <Instagram size={16} strokeWidth={1.75} className="shrink-0" />
@@ -165,7 +165,7 @@ export function Bio({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn de Marian Sánchez"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-bordo/30 px-5 py-3 font-sans text-negro-bordo transition-all duration-[250ms] ease-out hover:bg-bordo hover:text-hueso"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-bordo/30 px-3 py-3 font-sans text-negro-bordo sm:px-5 transition-all duration-[250ms] ease-out hover:bg-bordo hover:text-hueso"
                   style={{ fontSize: "var(--fs-caption)" }}
                 >
                   <Linkedin size={16} strokeWidth={1.75} className="shrink-0" />

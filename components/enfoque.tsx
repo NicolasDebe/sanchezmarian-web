@@ -16,13 +16,13 @@ export function Enfoque({ content, scales }: { content?: Record<string, string>;
   const c = { ...fallbacksFor("enfoque"), ...content }
 
   return (
-    <section className="bg-hueso pb-20 lg:pb-28">
+    <section className="bg-hueso pb-14 md:pb-20 lg:pb-28">
       <motion.div
         variants={fadeUpStagger}
         initial="hidden"
         whileInView="visible"
         viewport={viewportOnce}
-        className="mx-auto grid max-w-7xl grid-cols-1 gap-x-20 gap-y-8 border-t border-dorado/30 px-6 pt-16 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] lg:px-12 lg:pt-24"
+        className="mx-auto grid max-w-7xl grid-cols-1 gap-x-20 gap-y-6 border-t border-dorado/30 px-6 pt-12 md:gap-y-8 md:pt-16 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] lg:px-12 lg:pt-24"
       >
         <motion.h2
           variants={fadeUp}

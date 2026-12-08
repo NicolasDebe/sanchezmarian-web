@@ -5,7 +5,7 @@ import { NewsletterCard, type NewsletterCopy } from "@/components/newsletter-car
 
 /**
  * Sección server-side que lee el copy editable (global/newsletter) y monta el
- * NewsletterCard. Padding vertical 64px mobile → 104px desktop.
+ * NewsletterCard. Padding vertical 48px mobile → 104px desktop.
  */
 export async function NewsletterSection() {
   const [c, scales] = await Promise.all([getNewsletterContent(), getGlobalScales()])
@@ -30,7 +30,7 @@ export async function NewsletterSection() {
       style={{
         scrollMarginTop: 96,
         background: "var(--color-hueso)",
-        padding: "clamp(64px, 8vw, 104px) 24px",
+        padding: "clamp(48px, 8vw, 104px) 20px",
       }}
     >
       <NewsletterCard copy={copy} scales={scales} />

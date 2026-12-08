@@ -126,7 +126,7 @@ export function ResenasPreview({
   if (total < MIN_PARA_MOSTRAR) return null
 
   return (
-    <section className={`${bg} overflow-x-clip py-20 lg:py-28`}>
+    <section className={`${bg} overflow-x-clip py-14 md:py-20 lg:py-28`}>
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
 
         {/* ── Encabezado ── */}
@@ -151,7 +151,7 @@ export function ResenasPreview({
           <motion.span
             variants={fadeUp}
             aria-hidden
-            className="my-6 h-px bg-dorado"
+            className="my-5 h-px bg-dorado md:my-6"
             style={{ width: 40 }}
           />
 
@@ -176,7 +176,7 @@ export function ResenasPreview({
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="mt-12 flex items-center gap-4 lg:gap-6"
+          className="mt-8 flex items-center gap-4 md:mt-12 lg:gap-6"
           onMouseEnter={() => setPausado(true)}
           onMouseLeave={() => setPausado(false)}
           onFocusCapture={() => setPausado(true)}
@@ -258,7 +258,7 @@ export function ResenasPreview({
 
         {/* ── Controles: flechas (solo mobile/tablet) + puntos ── */}
         {hayVarias && (
-          <div className="mt-7 flex items-center justify-center gap-5">
+          <div className="mt-5 flex items-center justify-center gap-5 md:mt-7">
             <Flecha hacia="anterior" onClick={anterior} className="inline-flex lg:hidden" />
 
             <ul className="flex items-center gap-2.5">
@@ -294,7 +294,7 @@ export function ResenasPreview({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={viewportOnce}
           transition={{ duration: 0.5, delay: 0.15 }}
-          className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
+          className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4 md:mt-12"
         >
           <Link
             href="/resenas"

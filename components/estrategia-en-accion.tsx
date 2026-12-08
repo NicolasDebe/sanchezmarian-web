@@ -7,6 +7,7 @@ import { fallbacksFor } from "@/lib/casos-schema"
 import { findClientLogo } from "@/lib/client-logos"
 import { RichText } from "@/components/ui/RichText"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
+import { SnapRail } from "@/components/ui/snap-rail"
 
 const PARTES = [
   { key: "desafio", label: "Desafío" },
@@ -29,7 +30,7 @@ export function EstrategiaEnAccion({
   const c = { ...fallbacksFor("estrategia"), ...content }
 
   return (
-    <section className="bg-bordo" style={{ paddingTop: 100, paddingBottom: 100 }}>
+    <section className="bg-bordo py-14 md:py-[100px]">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <motion.div variants={fadeUpStagger} initial="hidden" whileInView="visible" viewport={viewportOnce}>
           <motion.p
@@ -48,18 +49,21 @@ export function EstrategiaEnAccion({
           </motion.h2>
         </motion.div>
 
+        {/* Celular: las 3 fichas pasan de costado (carril deslizable); antes
+            apiladas sumaban casi tres pantallas. Desde md, como siempre. */}
         <motion.div
           variants={fadeUpStagger}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-60px" }}
-          className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3"
+          className="mt-8 md:mt-12"
         >
+          <SnapRail label="Casos representativos" tone="light" gridClassName="md:grid md:grid-cols-1 md:gap-6 lg:grid-cols-3">
           {[1, 2, 3].map((n) => {
             const name = c[`caso_${n}_name`] ?? ""
             const logo = findClientLogo(name.replace(/\(.*?\)/g, ""))
             return (
-              <motion.article key={n} variants={fadeUp} className="flex flex-col rounded-2xl bg-hueso p-6 md:p-8">
+              <motion.article key={n} variants={fadeUp} className="flex h-full flex-col rounded-2xl bg-hueso p-6 md:p-8">
                 <div className="flex min-h-[56px] items-center justify-between gap-4">
                   <span className="font-mono uppercase text-bordo/70" style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.2em" }}>
                     {`Caso 0${n}`}
@@ -104,6 +108,7 @@ export function EstrategiaEnAccion({
               </motion.article>
             )
           })}
+          </SnapRail>
         </motion.div>
       </div>
     </section>

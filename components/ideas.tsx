@@ -15,7 +15,7 @@ export function Ideas({ content, scales }: { content?: Record<string, string>; s
   }))
 
   return (
-    <section className="bg-hueso-oscuro pt-20 pb-14 lg:pt-28 lg:pb-20">
+    <section className="bg-hueso-oscuro pt-14 pb-10 md:pt-20 md:pb-14 lg:pt-28 lg:pb-20">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
         {/* ── Header centrado ── */}
@@ -24,7 +24,7 @@ export function Ideas({ content, scales }: { content?: Record<string, string>; s
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="flex flex-col items-center text-center mb-14 lg:mb-20"
+          className="flex flex-col items-center text-center mb-10 md:mb-14 lg:mb-20"
         >
           <motion.p
             variants={fadeUp}
@@ -36,7 +36,7 @@ export function Ideas({ content, scales }: { content?: Record<string, string>; s
 
           <motion.h2
             variants={fadeUp}
-            className="font-playfair font-bold text-negro-bordo text-[calc(2.25rem*var(--text-scale))] sm:text-[calc(3rem*var(--text-scale))] lg:text-[calc(3.25rem*var(--text-scale))] leading-[1.1] max-w-[640px]"
+            className="font-playfair font-bold text-negro-bordo text-[calc(2.1rem*var(--text-scale))] sm:text-[calc(3rem*var(--text-scale))] lg:text-[calc(3.25rem*var(--text-scale))] leading-[1.1] max-w-[640px]"
             {...fsStyle(scales?.["metodo.title_pre"], undefined, "metodo.title_pre")}
           >
             {c.title_pre}{" "}
@@ -78,7 +78,7 @@ export function Ideas({ content, scales }: { content?: Record<string, string>; s
                   )}
                 </div>
 
-                <div className={`flex flex-col gap-1 lg:mt-6 lg:gap-2 ${isLast ? "" : "pb-10 lg:pb-0"}`}>
+                <div className={`flex flex-col gap-1 pt-1 lg:mt-6 lg:gap-2 lg:pt-0 ${isLast ? "" : "pb-8 sm:pb-10 lg:pb-0"}`}>
                   {/* En escritorio cada título reserva dos renglones: así las
                       bajadas de los 5 pasos arrancan a la misma altura aunque
                       un título ocupe una línea y otro dos. */}

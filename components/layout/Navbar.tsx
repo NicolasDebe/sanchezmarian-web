@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Menu, X, Mail, MapPin, Search } from "lucide-react"
+import { X, Mail, MapPin, Search, ArrowRight } from "lucide-react"
 import { Instagram, Linkedin } from "@/components/ui/social-icons"
 import { cn } from "@/lib/utils"
 import { NAV_ITEMS, WHATSAPP_HREF, SITE_EMAIL, SOCIAL_LINKS } from "@/lib/constants"
@@ -12,6 +12,29 @@ import { Logo } from "@/components/layout/Logo"
 import { IconWhatsApp } from "@/components/ui/icon-whatsapp"
 import { SearchPanel, prefetchSearchIndex } from "@/components/ui/search-panel"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
+import { useScrollLock, announceOverlay } from "@/lib/use-scroll-lock"
+
+/**
+ * Barra de navegación del sitio público. Fondo --bordo siempre (no cambia al
+ * scrollear ni entre páginas).
+ *
+ *  · Escritorio (≥1280px): logo | links centrados | buscar + «Conversemos».
+ *    El contenedor llega a 1440px (antes 1280: en pantallas grandes todo se
+ *    amontonaba al centro y el logo quedaba pegado a «Servicios»). Los íconos
+ *    de Instagram/LinkedIn salieron del nav: están en el menú, la bio, el
+ *    cierre y el footer.
+ *  · Tablet (768–1279px): logo | «Conversemos» + lupa + menú.
+ *  · Celular (<768px): logo | menú. La búsqueda vive dentro del menú.
+ *
+ * El menú (celular y tablet) es un panel a pantalla completa con su propia
+ * barra superior (calcada del header), así no depende de dónde esté el header
+ * cuando se abre.
+ */
+
+/** Alto del logo por ancho de pantalla (lo lee <Logo> vía CSS). */
+const LOGO_H = "[--nav-logo-h:28px] md:[--nav-logo-h:32px] 2xl:[--nav-logo-h:36px]"
+
+type NavLink = { label: string; href: string; fkey?: string }
 
 export function Navbar({
   content,
@@ -27,7 +50,7 @@ export function Navbar({
   const linkedinUrl = social?.linkedin || SOCIAL_LINKS.linkedin
   // El texto de cada link puede sobrescribirse desde el CMS (global/nav);
   // si no, usa el label canónico de NAV_ITEMS.
-  const navLinks = NAV_ITEMS.map((item) => ({
+  const navLinks: NavLink[] = NAV_ITEMS.map((item) => ({
     label: content?.[item.key] ?? item.label,
     href: item.href,
     // Mismo campo editable que en el footer (global/nav): un solo ajuste de
@@ -36,13 +59,14 @@ export function Navbar({
   }))
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  // Para devolverle el foco a la lupa al cerrar el panel (requisito de
+  const [scrolled, setScrolled] = useState(false)
+  // Para devolverle el foco al botón que abrió cada panel (requisito de
   // teclado: el foco no puede quedar perdido en el body).
   const searchButtonRef = useRef<HTMLButtonElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
-  const reduced = useReducedMotion()
   // Activo también en las subpáginas: una campaña o una nota del blog marcan
-  // su sección en el menú (antes solo la página índice quedaba resaltada).
+  // su sección en el menú.
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
 
@@ -54,6 +78,32 @@ export function Navbar({
     setMenuPath(pathname)
     setIsMenuOpen(false)
   }
+
+  useScrollLock(isMenuOpen)
+  useEffect(() => {
+    announceOverlay("menu", isMenuOpen)
+  }, [isMenuOpen])
+
+  // Sombra suave bajo el header apenas la página se mueve: separa la barra
+  // del contenido que pasa por debajo.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  // Si la ventana se agranda a escritorio con el menú abierto, el panel se
+  // oculta por CSS: hay que cerrarlo también acá o el scroll quedaría trabado.
+  useEffect(() => {
+    if (!isMenuOpen) return
+    const mq = window.matchMedia("(min-width: 1280px)")
+    const onChange = () => {
+      if (mq.matches) setIsMenuOpen(false)
+    }
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [isMenuOpen])
 
   // Ctrl/Cmd + K abre el buscador desde cualquier página. El panel maneja su
   // propio Esc; acá solo se escucha la apertura.
@@ -71,46 +121,49 @@ export function Navbar({
 
   const closeSearch = useCallback(() => {
     setIsSearchOpen(false)
-    searchButtonRef.current?.focus()
+    // En el celular la lupa del header no existe (la búsqueda se abre desde
+    // el menú): el foco vuelve al botón del menú.
+    const lupa = searchButtonRef.current
+    if (lupa && lupa.offsetParent !== null) lupa.focus()
+    else menuButtonRef.current?.focus()
   }, [])
 
-  // Esc cierra el menú; bloquea el scroll del body mientras está abierto.
-  useEffect(() => {
-    if (!isMenuOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsMenuOpen(false)
-    }
-    document.addEventListener("keydown", onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.removeEventListener("keydown", onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [isMenuOpen])
+  const closeMenu = useCallback((returnFocus: boolean) => {
+    setIsMenuOpen(false)
+    if (returnFocus) menuButtonRef.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     <header
-      className="sticky top-0 z-50 h-[72px] flex items-center"
+      className={cn(
+        "sticky top-0 z-50 flex h-16 items-center transition-shadow duration-300 md:h-[72px]",
+        LOGO_H,
+        scrolled && "shadow-[0_12px_32px_-20px_rgba(26,0,8,0.75)]",
+      )}
       style={{ background: "var(--color-bordo)" }}
     >
-      <nav className="w-full max-w-7xl mx-auto px-6 xl:px-12 flex items-center justify-between">
-        <Logo variant="negative" height={40} priority />
+      <nav
+        aria-label="Principal"
+        className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-10 2xl:px-14"
+      >
+        <Logo variant="negative" height="var(--nav-logo-h)" priority className="shrink-0" />
 
-        <ul className="hidden xl:flex items-center gap-8">
+        {/* Links (escritorio). Área de clic generosa (px-3 py-2) en vez de
+            separar con gap: mismos espacios a la vista, más fácil de acertar. */}
+        <ul className="hidden flex-1 items-center justify-center xl:flex 2xl:gap-2">
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "relative font-sans text-[length:var(--fs-caption)] font-medium transition-colors tracking-wide whitespace-nowrap",
-                  "after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:bg-dorado after:transition-transform after:duration-300",
+                  "relative block whitespace-nowrap rounded-full px-3 py-2 font-sans text-[length:calc(14px*var(--text-scale))] font-medium tracking-wide transition-colors",
+                  "after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-px after:origin-left after:bg-dorado after:transition-transform after:duration-300",
                   isActive(link.href)
                     ? "text-hueso after:scale-x-100"
-                    : "text-hueso/65 hover:text-hueso after:scale-x-0 hover:after:scale-x-100"
+                    : "text-hueso/70 hover:text-hueso after:scale-x-0 hover:after:scale-x-100",
                 )}
-                {...fsStyle(scales?.[link.fkey], undefined, link.fkey)}
+                {...fsStyle(scales?.[link.fkey ?? ""], undefined, link.fkey)}
               >
                 {link.label}
               </Link>
@@ -118,204 +171,287 @@ export function Navbar({
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
-          {/* CTA desktop. El header siempre tiene fondo --bordo, así que el botón
-              va en variante --hueso/--bordo (consistente con el resto del nav). */}
-          <div className="hidden xl:flex items-center gap-3">
-            {/* Buscador. NO va con el tratamiento de los íconos sociales
-                (--hueso/70 suelto): al lado de Instagram y LinkedIn se leía
-                como un ícono más y pasaba desapercibido. Va como control
-                propio —borde, fondo y la palabra "Buscar"— para que se
-                entienda que es una acción. El atajo Ctrl/Cmd+K sigue
-                andando, pero no se muestra como leyenda: quedaba cargado. */}
-            <button
-              ref={searchButtonRef}
-              type="button"
-              onClick={() => setIsSearchOpen(true)}
-              onPointerEnter={prefetchSearchIndex}
-              onFocus={prefetchSearchIndex}
-              aria-label="Buscar en el sitio"
-              title="Buscar (Ctrl + K)"
-              className="group flex items-center gap-2 rounded-full border border-hueso/35 bg-hueso/10 px-3.5 text-hueso transition-colors duration-200 hover:border-dorado hover:bg-hueso/20"
-              style={{ minHeight: 36 }}
-            >
-              <Search size={17} strokeWidth={2} className="shrink-0" />
-              <span className="font-sans" style={{ fontSize: "var(--fs-caption)" }}>
-                Buscar
-              </span>
-            </button>
+        <div className="flex shrink-0 items-center gap-2 md:gap-3">
+          {/* Buscador (tablet y escritorio). Control propio con borde y fondo
+              para que se lea como acción; la palabra «Buscar» aparece cuando
+              sobra lugar (2xl). Atajo: Ctrl/Cmd + K. */}
+          <button
+            ref={searchButtonRef}
+            type="button"
+            onClick={() => {
+              setIsMenuOpen(false)
+              setIsSearchOpen(true)
+            }}
+            onPointerEnter={prefetchSearchIndex}
+            onFocus={prefetchSearchIndex}
+            aria-label="Buscar en el sitio"
+            title="Buscar (Ctrl + K)"
+            className="hidden h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-hueso/30 bg-hueso/10 px-2.5 text-hueso transition-colors duration-200 hover:border-dorado hover:bg-hueso/20 md:inline-flex 2xl:px-4"
+          >
+            <Search size={17} strokeWidth={2} className="shrink-0" />
+            <span className="hidden font-sans text-[length:var(--fs-caption)] 2xl:inline">Buscar</span>
+          </button>
 
-            {/* Presencia social (--hueso/70 → opacidad plena + scale al hover):
-                secundaria frente al buscador y al CTA, y
-                lo primero que sobra cuando el nav se aprieta. Solo desde 2xl;
-                abajo siguen en el menú desplegable y en el footer. */}
-            <div className="hidden items-center gap-3 2xl:flex">
+          {/* CTA (tablet y escritorio). En el celular no entra junto al logo:
+              ahí está el WhatsApp flotante y el menú. */}
+          <Link
+            href="/#contacto"
+            className="hidden h-10 items-center rounded-full bg-hueso px-5 font-sans text-[length:var(--fs-caption)] font-semibold text-bordo transition-colors hover:bg-arena md:inline-flex"
+          >
+            Conversemos
+          </Link>
+
+          {/* Botón de menú (celular y tablet). */}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setIsMenuOpen(true)}
+            onTouchStart={prefetchSearchIndex}
+            className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-full text-hueso transition-colors active:bg-hueso/10 xl:hidden"
+            aria-label="Abrir menú"
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+            aria-haspopup="dialog"
+          >
+            <span aria-hidden className="relative block h-3 w-6">
+              <span className="absolute inset-x-0 top-0 h-[1.5px] rounded-full bg-current" />
+              <span className="absolute bottom-0 right-0 h-[1.5px] w-4 rounded-full bg-current" />
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {isMenuOpen && (
+          <MobileMenu
+            links={[{ label: "Inicio", href: "/" }, ...navLinks]}
+            isActive={isActive}
+            scales={scales}
+            instagramUrl={instagramUrl}
+            linkedinUrl={linkedinUrl}
+            onClose={closeMenu}
+            onSearch={() => {
+              setIsMenuOpen(false)
+              setIsSearchOpen(true)
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      <SearchPanel open={isSearchOpen} onClose={closeSearch} />
+    </header>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   MENÚ A PANTALLA COMPLETA (celular y tablet)
+   ════════════════════════════════════════════════════════════════════════ */
+function MobileMenu({
+  links,
+  isActive,
+  scales,
+  instagramUrl,
+  linkedinUrl,
+  onClose,
+  onSearch,
+}: {
+  links: NavLink[]
+  isActive: (href: string) => boolean
+  scales?: FieldScaleMap
+  instagramUrl: string
+  linkedinUrl: string
+  /** `true` = devolver el foco al botón del menú (cierre con X o Esc). */
+  onClose: (returnFocus: boolean) => void
+  onSearch: () => void
+}) {
+  const reduced = useReducedMotion()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  // Al abrir, el foco va a la X. Esc cierra; Tab queda dentro del panel.
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault()
+        onClose(true)
+        return
+      }
+      if (e.key !== "Tab" || !panelRef.current) return
+      const items = panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  // Entrada escalonada de los renglones (sin desplazamiento con reduced-motion).
+  const row = (i: number) => ({
+    initial: { opacity: 0, y: reduced ? 0 : 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reduced ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] as const, delay: reduced ? 0 : 0.05 + i * 0.035 },
+  })
+
+  return (
+    <motion.div
+      ref={panelRef}
+      id="mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menú del sitio"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      // Salida más rápida que la entrada.
+      exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.14 } }}
+      transition={{ duration: reduced ? 0 : 0.22 }}
+      className={cn("fixed inset-0 z-[70] flex flex-col xl:hidden", LOGO_H)}
+      style={{
+        background:
+          "radial-gradient(120% 55% at 100% 100%, rgba(201,168,130,0.12) 0%, transparent 60%), var(--color-bordo)",
+      }}
+    >
+      {/* Barra superior: misma medida que el header, así abrir el menú no
+          mueve el logo ni el botón de lugar. */}
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-hueso/10 px-5 sm:px-6 md:h-[72px] lg:px-10">
+        {/* Tocar el logo estando en el inicio no cambia la ruta: se cierra a mano. */}
+        <div onClick={() => onClose(false)}>
+          <Logo variant="negative" height="var(--nav-logo-h)" />
+        </div>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={() => onClose(true)}
+          aria-label="Cerrar menú"
+          className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-full text-hueso transition-colors active:bg-hueso/10"
+        >
+          <X size={26} strokeWidth={1.5} />
+        </button>
+      </div>
+
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 sm:px-8 md:mx-auto md:w-full md:max-w-2xl"
+        style={{ paddingBottom: "calc(24px + env(safe-area-inset-bottom))" }}
+      >
+        {/* Buscar: con forma de campo, para que se entienda al primer vistazo. */}
+        <motion.button
+          {...row(0)}
+          type="button"
+          onClick={onSearch}
+          className="mt-5 flex h-12 w-full shrink-0 items-center gap-3 rounded-full border border-hueso/20 bg-hueso/[0.07] px-5 text-left font-sans text-[length:var(--fs-body)] text-hueso/70 transition-colors active:bg-hueso/15"
+        >
+          <Search size={18} strokeWidth={1.75} className="shrink-0 text-dorado" />
+          Buscar en el sitio…
+        </motion.button>
+
+        <nav aria-label="Secciones" className="mt-4">
+          <ul className="flex flex-col">
+            {links.map((link, i) => {
+              const active = isActive(link.href)
+              return (
+                <motion.li key={link.href} {...row(i + 1)} className="border-b border-hueso/10">
+                  <Link
+                    href={link.href}
+                    onClick={() => onClose(false)}
+                    aria-current={active ? "page" : undefined}
+                    className="group flex min-h-[58px] items-center gap-4 py-2"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn("w-6 shrink-0 font-mono text-[11px] tracking-[0.12em]", active ? "text-dorado" : "text-dorado/60")}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={cn(
+                        "flex-1 font-playfair leading-[1.15] transition-colors",
+                        active ? "text-hueso" : "text-hueso/80 group-active:text-hueso",
+                      )}
+                      {...fsStyle(
+                        link.fkey ? scales?.[link.fkey] : undefined,
+                        { fontSize: "calc(clamp(25px, 7vw, 32px) * var(--text-scale))" },
+                        link.fkey,
+                      )}
+                    >
+                      {link.label}
+                    </span>
+                    {active ? (
+                      <span aria-hidden className="mr-1 h-2 w-2 shrink-0 rounded-full bg-dorado" />
+                    ) : (
+                      <ArrowRight
+                        aria-hidden
+                        size={18}
+                        strokeWidth={1.5}
+                        className="shrink-0 text-hueso/35 transition-transform duration-200 group-active:translate-x-1"
+                      />
+                    )}
+                  </Link>
+                </motion.li>
+              )
+            })}
+          </ul>
+        </nav>
+
+        {/* Contacto directo: abajo de todo cuando hay lugar (mt-auto). */}
+        <motion.div {...row(links.length + 1)} className="mt-auto pt-8">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-dorado">Hablemos</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <a
+              href={WHATSAPP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onClose(false)}
+              className="flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-hueso font-sans text-[length:var(--fs-body)] font-semibold text-bordo transition-colors active:bg-arena"
+            >
+              <IconWhatsApp size={19} />
+              Escribime por WhatsApp
+            </a>
+            <a
+              href={`mailto:${SITE_EMAIL}`}
+              onClick={() => onClose(false)}
+              className="flex h-[52px] items-center justify-center gap-2.5 rounded-full border border-hueso/35 font-sans text-[length:var(--fs-body)] font-medium text-hueso transition-colors active:bg-hueso/10"
+            >
+              <Mail size={18} strokeWidth={1.5} />
+              Enviame un email
+            </a>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-4 border-t border-hueso/10 pt-4">
+            <p className="flex items-center gap-1.5 font-sans text-[length:var(--fs-caption)] text-hueso/60">
+              <MapPin size={14} strokeWidth={1.5} className="shrink-0 text-dorado" />
+              Mendoza, Argentina
+            </p>
+            <div className="-mr-2.5 flex items-center">
               <a
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram de Marian Sánchez"
-                className="text-hueso/70 transition-all duration-200 hover:text-hueso hover:scale-110"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-hueso/75 transition-colors active:bg-hueso/10"
               >
-                <Instagram size={18} strokeWidth={1.75} />
+                <Instagram size={19} strokeWidth={1.6} />
               </a>
               <a
                 href={linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn de Marian Sánchez"
-                className="text-hueso/70 transition-all duration-200 hover:text-hueso hover:scale-110"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-hueso/75 transition-colors active:bg-hueso/10"
               >
-                <Linkedin size={18} strokeWidth={1.75} />
+                <Linkedin size={19} strokeWidth={1.6} />
               </a>
             </div>
-            <Link
-              href="/#contacto"
-              className="rounded-full bg-hueso px-5 py-2.5 font-sans text-[length:var(--fs-caption)] font-semibold text-bordo transition-colors hover:bg-arena"
-            >
-              Conversemos
-            </Link>
           </div>
-
-          {/* Entre md y xl el menú está colapsado: el CTA queda igual a la vista
-              (en el teléfono no entra junto al logo; ahí está el WhatsApp). */}
-          <Link
-            href="/#contacto"
-            className="hidden rounded-full bg-hueso px-4 py-2 font-sans text-[length:var(--fs-caption)] font-semibold text-bordo transition-colors hover:bg-arena md:inline-flex xl:hidden"
-          >
-            Conversemos
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsMenuOpen(false)
-              setIsSearchOpen(true)
-            }}
-            onTouchStart={prefetchSearchIndex}
-            onPointerEnter={prefetchSearchIndex}
-            className="xl:hidden flex items-center justify-center min-h-11 min-w-11 text-hueso transition-colors"
-            aria-label="Buscar en el sitio"
-          >
-            <Search size={23} strokeWidth={2} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="xl:hidden flex items-center justify-center min-h-11 min-w-11 -mr-2 text-hueso/70 hover:text-hueso transition-colors"
-            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-menu"
-          >
-            {isMenuOpen ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <>
-            {/* Backdrop: un tap fuera del panel cierra el menú. */}
-            <motion.button
-              type="button"
-              aria-label="Cerrar menú"
-              tabIndex={-1}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.13 } }}
-              transition={{ duration: reduced ? 0 : 0.22 }}
-              onClick={() => setIsMenuOpen(false)}
-              className="xl:hidden fixed inset-0 top-[72px] z-40 cursor-default bg-black/30"
-            />
-            <motion.div
-              id="mobile-menu"
-              initial={{ opacity: 0, y: reduced ? 0 : -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              // Salida ~60% de la entrada (criterio exit-faster-than-enter).
-              exit={{ opacity: 0, y: reduced ? 0 : -8, transition: { duration: reduced ? 0 : 0.13 } }}
-              transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.7 }}
-              className="xl:hidden absolute top-full inset-x-0 z-50 border-t border-hueso/10 px-6 pb-6 pt-2 shadow-xl shadow-black/20"
-              style={{ background: "var(--color-bordo)" }}
-            >
-              <ul className="flex flex-col">
-                {navLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      onClick={() => setIsMenuOpen(false)}
-                      aria-current={isActive(link.href) ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-12 items-center gap-3 font-sans text-[length:var(--fs-body-lg)] font-medium transition-colors",
-                        isActive(link.href) ? "text-hueso" : "text-hueso/65"
-                      )}
-                      {...fsStyle(scales?.[link.fkey], undefined, link.fkey)}
-                    >
-                      {link.label}
-                      {isActive(link.href) && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-dorado" />}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Accesos de contacto directo */}
-              <div className="mt-5 flex flex-col gap-3 border-t border-hueso/10 pt-6">
-                <a
-                  href={WHATSAPP_HREF}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-full bg-hueso py-3.5 font-sans text-[length:var(--fs-body-lg)] font-semibold text-bordo transition-colors active:bg-arena"
-                >
-                  <IconWhatsApp size={20} />
-                  Conversemos por WhatsApp
-                </a>
-                <a
-                  href={`mailto:${SITE_EMAIL}`}
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-full border border-hueso/40 py-3.5 font-sans text-[length:var(--fs-body-lg)] font-medium text-hueso transition-colors active:bg-hueso/10"
-                >
-                  <Mail size={18} strokeWidth={1.5} />
-                  Escribime por email
-                </a>
-                <p className="flex items-center justify-center gap-1.5 pt-1 font-sans text-[length:var(--fs-eyebrow)] text-hueso/70">
-                  <MapPin size={13} strokeWidth={1.5} />
-                  Mendoza, Argentina
-                </p>
-              </div>
-
-              {/* Presencia social en el menú mobile, al final, tras divisoria dorada. */}
-              <div className="mt-5 flex items-center justify-center gap-8 border-t border-dorado/30 pt-4">
-                <a
-                  href={instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram de Marian Sánchez"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-2.5 font-sans text-[length:var(--fs-caption)] text-hueso/80 transition-colors hover:text-hueso"
-                >
-                  <Instagram size={18} strokeWidth={1.5} className="shrink-0" />
-                  Instagram
-                </a>
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn de Marian Sánchez"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-2.5 font-sans text-[length:var(--fs-caption)] text-hueso/80 transition-colors hover:text-hueso"
-                >
-                  <Linkedin size={18} strokeWidth={1.5} className="shrink-0" />
-                  LinkedIn
-                </a>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      <SearchPanel open={isSearchOpen} onClose={closeSearch} />
-    </header>
+        </motion.div>
+      </div>
+    </motion.div>
   )
 }

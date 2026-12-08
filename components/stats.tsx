@@ -69,7 +69,7 @@ function StatItem({
   return (
     <div
       ref={ref}
-      className="flex h-full flex-col items-center text-center px-2 py-7 sm:px-6 lg:py-2"
+      className="flex h-full flex-col items-center text-center px-2 py-6 sm:px-6 md:py-7 lg:py-2"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0)" : "translateY(12px)",
@@ -94,7 +94,7 @@ function StatItem({
           ) : null}
         </p>
       </div>
-      <span aria-hidden className="my-4 h-px w-6 bg-dorado/60" />
+      <span aria-hidden className="my-3 h-px w-6 bg-dorado/60 md:my-4" />
       <p
         className="max-w-[220px] font-sans leading-relaxed text-gris-bordo text-balance"
         {...fsStyle(labelScale, { fontSize: "var(--fs-caption)" }, labelFkey)}
@@ -120,7 +120,7 @@ export function Stats({
   }))
 
   return (
-    <section className="bg-hueso py-12 lg:py-20">
+    <section className="bg-hueso py-8 md:py-12 lg:py-20">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         {/* Mobile: 2×2 con una cruz de filetes dorados entre celdas. Desktop: 4 columnas
             separadas por filetes verticales. */}

@@ -15,8 +15,11 @@
   · MOBILE (md:hidden): layout dedicado, foto COMPLETA sin crop (aspect
     3:2, objectFit cover) con el H1 superpuesto sobre la zona blanca de
     las cortinas (izquierda, sin overlay oscuro); debajo, en flujo normal
-    sobre fondo hueso, van pill + eyebrow + subtitle + CTAs. El subtitle
-    mobile es color gris-bordo (NO hueso, que era para overlay oscuro).
+    sobre fondo hueso, van pill + eyebrow → primer párrafo del subtitle
+    (bajada) → CTAs (2 columnas) → resto del subtitle con filete dorado
+    (splitLead en hero.tsx). Así los botones quedan en la 1ª pantalla
+    aunque el subtitle sea largo. El subtitle mobile es color gris-bordo
+    (NO hueso, que era para overlay oscuro).
   El subtitle admite varios párrafos hasta ~1500 chars.
   El eyebrow del hero es opcional (vacío = no se muestra). El H1 mobile va
   limitado a 46% del ancho: más ancho tapa a Marian en la foto.

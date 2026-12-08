@@ -30,13 +30,14 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
         preload
         placeholder="blur"
         sizes="100vw"
-        className="max-h-[70vh] sm:max-h-[90vh]"
+        // Celular: encuadre vertical 4:5 centrado en Marian (está a la derecha
+        // de la foto); apaisada quedaba una franja de 250px con ella diminuta.
+        // Desde sm, la foto entera como siempre.
+        className="max-h-[70vh] object-cover object-[80%_center] max-sm:aspect-[4/5] sm:max-h-[90vh] sm:object-top"
         style={{
           width: "100%",
           height: "auto",
           display: "block",
-          objectFit: "cover",
-          objectPosition: "center top",
         }}
       />
 
@@ -110,7 +111,7 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
 ═══════════════════════════════════════════════════════════════ */
 function BioSection({ c, scales }: { c: Record<string, string>; scales?: FieldScaleMap }) {
   return (
-    <section className="bg-hueso py-[120px]">
+    <section className="bg-hueso py-16 md:py-[120px]">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <div className="max-w-[760px] flex flex-col gap-8">
           <motion.p
@@ -175,7 +176,7 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
   }))
 
   return (
-    <section className="bg-hueso-oscuro py-[120px]">
+    <section className="bg-hueso-oscuro py-16 md:py-[120px]">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
         <motion.div
@@ -239,7 +240,7 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
 ═══════════════════════════════════════════════════════════════ */
 function CierreSection({ c, scales }: { c: Record<string, string>; scales?: FieldScaleMap }) {
   return (
-    <section className="bg-hueso py-[120px]">
+    <section className="bg-hueso py-16 md:py-[120px]">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <motion.div
           variants={fadeLeft}
