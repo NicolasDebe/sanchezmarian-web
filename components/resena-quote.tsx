@@ -75,34 +75,38 @@ export function ResenaQuote({ resena }: { resena: PublicTestimonial }) {
         <TypeBadge type={resena.reviewer_type} />
       </header>
 
-      {/* Comilla decorativa. Va en su propio renglón, con alto casi nulo para
-          que el cuerpo se le meta abajo: así abre la cita sin pisar las
-          estrellas. aria-hidden porque no le aporta nada al lector de pantalla. */}
-      <span
-        aria-hidden
-        className="mt-6 block select-none font-playfair leading-none text-dorado/50"
-        style={{ fontSize: "clamp(52px, 6vw, 76px)", height: "0.42em" }}
-      >
-        &ldquo;
-      </span>
+      {/* Comilla + cuerpo, centrados en el alto libre. Todas las diapositivas
+          comparten alto (lo fija la reseña más larga) y la firma queda fija al
+          pie; antes el cuerpo arrancaba arriba y en las reseñas cortas quedaba
+          un hueco grande entre el texto y la firma. Centrado, el aire se
+          reparte arriba y abajo y la tarjeta se lee pareja. */}
+      <div className="flex flex-1 flex-col justify-center">
+        {/* Comilla decorativa. Va en su propio renglón, con alto casi nulo para
+            que el cuerpo se le meta abajo: así abre la cita sin pisar las
+            estrellas. aria-hidden porque no le aporta nada al lector de pantalla. */}
+        <span
+          aria-hidden
+          className="mt-6 block select-none font-playfair leading-none text-dorado/50"
+          style={{ fontSize: "clamp(52px, 6vw, 76px)", height: "0.42em" }}
+        >
+          &ldquo;
+        </span>
 
-      {/* Cuerpo. flex-1 empuja la firma al pie: como todas las diapositivas
-          comparten alto, la firma queda siempre en el mismo lugar y no salta
-          al pasar de una reseña a la otra. */}
-      <p
-        className={
-          esCorta
-            ? "mt-5 flex-1 font-playfair text-negro-bordo"
-            : "mt-5 flex-1 font-sans text-negro-bordo/90"
-        }
-        style={
-          esCorta
-            ? { fontSize: "var(--fs-h3)", lineHeight: 1.45, maxWidth: "38ch" }
-            : { fontSize: "var(--fs-body-lg)", lineHeight: 1.75, maxWidth: "66ch" }
-        }
-      >
-        {resena.body}
-      </p>
+        <p
+          className={
+            esCorta
+              ? "mt-5 font-playfair text-negro-bordo"
+              : "mt-5 font-sans text-negro-bordo/90"
+          }
+          style={
+            esCorta
+              ? { fontSize: "var(--fs-h3)", lineHeight: 1.45, maxWidth: "38ch" }
+              : { fontSize: "var(--fs-body-lg)", lineHeight: 1.75, maxWidth: "66ch" }
+          }
+        >
+          {resena.body}
+        </p>
+      </div>
 
       {/* Separador dorado corto */}
       <span aria-hidden className="mt-9 mb-4 h-px w-10 shrink-0 bg-dorado" />
@@ -127,7 +131,7 @@ export function ResenaQuote({ resena }: { resena: PublicTestimonial }) {
             los labels mono: en versalitas el mes compite con el cargo y la
             marca, que son el dato que importa. */}
         {fecha && (
-          <p className="mt-1 font-mono tracking-[0.08em] text-[length:var(--fs-micro)] text-gris-bordo/45">
+          <p className="mt-1 font-mono tracking-[0.08em] text-[length:var(--fs-micro)] text-gris-bordo/65">
             {fecha}
           </p>
         )}

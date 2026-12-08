@@ -57,11 +57,11 @@ function CampanaHero({ content: c, scales }: { content: SectionContent; scales?:
             {...fsStyle(scales?.["hero.h1"], {
               margin:     0,
               fontFamily: "var(--font-playfair-display), serif",
-              fontSize:   "var(--fs-h2)",
-              fontWeight: 600,
+              fontSize:   "var(--fs-h1)",
+              fontWeight: 700,
               color:      "var(--color-negro-bordo)",
               lineHeight: "var(--lh-snug)",
-              opacity:    0.9,
+              letterSpacing: "-0.01em",
             }, "hero.h1")}
           >
             <HeroWords text={c.h1} as="span" ariaHidden style={{ display: "block" }} />
@@ -259,17 +259,17 @@ function CampanaCard({
           color:          "inherit",
         }}
       >
-        {/* Un solo layout responsive (título y bajada existen UNA vez en el HTML).
-            Celular: fila compacta, miniatura 96px + cabecera y el texto debajo.
-            Desde sm: tarjeta vertical de grilla, foto arriba 16:10. */}
-        <div className="grid h-full grid-cols-[96px_minmax(0,1fr)] gap-x-4 p-5 sm:flex sm:flex-col sm:p-0">
-          <div className="relative col-start-1 row-start-1 h-24 w-24 self-start overflow-hidden rounded-lg sm:aspect-[16/10] sm:h-auto sm:w-full sm:rounded-none">
+        {/* Tarjeta vertical en todos los tamaños: foto arriba, marca y fecha,
+            título y bajada. En el teléfono era una fila con miniatura de 96px y
+            el título quedaba en una columna angosta de 5-6 renglones. */}
+        <div className="flex h-full flex-col">
+          <div className="relative aspect-[16/9] w-full overflow-hidden sm:aspect-[16/10]">
             {featuredImage ? (
               <Image
                 src={featuredImage.url}
                 alt={altText}
                 fill
-                sizes="(max-width: 639px) 96px, (max-width: 1023px) 50vw, 400px"
+                sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
                 preload={priority}
                 style={{
                   objectFit:  "cover",
@@ -282,8 +282,8 @@ function CampanaCard({
             )}
           </div>
 
-          {/* Cabecera: marca (+ fecha a la derecha desde sm) / título. */}
-          <div className="col-start-2 row-start-1 min-w-0 sm:px-6 sm:pt-6">
+          {/* Cabecera: marca + fecha / título. */}
+          <div className="min-w-0 px-5 pt-5 sm:px-6 sm:pt-6">
             <div className="flex items-baseline justify-between gap-3">
               <p
                 className="min-w-0 truncate font-mono uppercase"
@@ -292,23 +292,17 @@ function CampanaCard({
                 {marca}
               </p>
               <p
-                className="hidden shrink-0 font-mono sm:block"
-                style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.6 }}
+                className="shrink-0 font-mono"
+                style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.75 }}
               >
                 {fecha}
               </p>
             </div>
             <p
-              className="mt-1.5 font-playfair sm:mt-3 sm:text-balance"
+              className="mt-3 font-playfair text-balance"
               style={{ fontSize: "var(--fs-lead)", fontWeight: 600, color: "var(--color-negro-bordo)", lineHeight: 1.3 }}
             >
               {titulo}
-            </p>
-            <p
-              className="mt-2 font-mono sm:hidden"
-              style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.6 }}
-            >
-              {fecha}
             </p>
             {showBadge && (
               <span
@@ -327,8 +321,8 @@ function CampanaCard({
           </div>
 
           <div
-            className="col-span-2 row-start-2 mt-4 flex flex-col self-stretch pt-4 sm:mx-6 sm:mt-5 sm:flex-1 sm:pb-6"
-            style={{ borderTop: "1px solid rgba(201, 168, 130, 0.2)" }}
+            className="mx-5 mt-4 flex flex-1 flex-col pt-4 pb-5 sm:mx-6 sm:mt-5 sm:pb-6"
+            style={{ borderTop: "1px solid rgba(201, 168, 130, 0.3)" }}
           >
             <p
               className="font-sans"
@@ -346,7 +340,7 @@ function CampanaCard({
             </p>
 
             <span
-              className="font-sans sm:mt-auto"
+              className="mt-auto font-sans"
               style={{
                 fontSize:   "var(--fs-caption)",
                 color:      "var(--color-bordo)",
@@ -421,15 +415,6 @@ function ClientChips({
             }`}
             style={{ fontSize: "var(--fs-caption)", minHeight: 44 }}
           >
-            {grupo?.logo && (
-              <Image
-                src={grupo.logo}
-                alt=""
-                width={20}
-                height={20}
-                style={{ width: 20, height: 20, objectFit: "contain" }}
-              />
-            )}
             {label}
             <span
               className={`font-mono tabular-nums ${esActivo ? "text-hueso/65" : "text-bordo/55"}`}

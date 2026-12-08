@@ -180,6 +180,7 @@ export function CtaFinal({
   return (
     <section
       id="contacto"
+      data-wa-float-hide
       className="relative py-20 lg:py-28"
       style={{
         background: "radial-gradient(ellipse at 25% 40%, rgba(140,26,53,0.35) 0%, transparent 65%), var(--color-bordo)",

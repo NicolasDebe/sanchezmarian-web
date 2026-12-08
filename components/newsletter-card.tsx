@@ -114,7 +114,9 @@ export function NewsletterCard({
         maxWidth: 680,
         background: "var(--color-arena)",
         borderRadius: 24,
-        padding: "clamp(40px, 5vw, 64px)",
+        // 28px en el teléfono (antes 40): con 40 el botón de WhatsApp no
+        // entraba en un renglón y se partía en dos dentro de la píldora.
+        padding: "clamp(28px, 5vw, 64px)",
         boxShadow: "0 8px 32px rgba(102,0,31,0.06)",
       }}
     >
@@ -370,7 +372,7 @@ export function NewsletterCard({
                   gap: 6,
                   fontSize: "var(--fs-micro)",
                   color: "var(--color-gris-bordo)",
-                  opacity: 0.7,
+                  opacity: 0.85,
                   marginTop: 14,
                 }, "newsletter.privacy_note")}
               >

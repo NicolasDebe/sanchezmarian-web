@@ -48,6 +48,7 @@ export function Footer({
 
   return (
     <footer
+      data-wa-float-hide
       className="pt-16 pb-8 lg:pt-20"
       style={{
         background: "radial-gradient(ellipse at 70% 80%, rgba(102,0,31,0.25) 0%, transparent 60%), var(--color-bordo-oscuro)",

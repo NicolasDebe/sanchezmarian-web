@@ -134,7 +134,7 @@ export function Bio({
               {TAGS.map((tag) => (
                 <li
                   key={tag.n}
-                  className="font-sans px-3 py-1.5 rounded-full border border-bordo/40 text-bordo cursor-default transition-colors duration-200 hover:bg-bordo hover:text-hueso hover:border-bordo"
+                  className="font-sans px-3 py-1.5 rounded-full border border-bordo/40 text-bordo"
                   {...fsStyle(scales?.[`bio.tag_${tag.n}`], { fontSize: "var(--fs-eyebrow)" }, `bio.tag_${tag.n}`)}
                 >
                   {tag.text}

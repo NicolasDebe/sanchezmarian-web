@@ -21,8 +21,8 @@ function IconWA() {
 const LABEL = "font-mono text-[length:var(--fs-micro)] uppercase tracking-[0.15em] text-gris-tx"
 // text-base (16px) evita el zoom automático de iOS al enfocar inputs.
 const INPUT_BASE = "bg-white border rounded-xl px-4 py-3 font-sans text-base text-marino placeholder:text-gris-tx/40 focus:outline-none transition-colors w-full"
-const INPUT_OK = "border-marino/15 focus:border-terracota/60"
-const INPUT_ERR = "border-bordo/60 focus:border-bordo/60"
+const INPUT_OK = "border-marino/15 focus:border-bordo focus:shadow-[0_0_0_4px_rgba(102,0,31,0.08)]"
+const INPUT_ERR = "border-bordo/60 focus:border-bordo focus:shadow-[0_0_0_4px_rgba(102,0,31,0.08)]"
 
 function fieldValidate(name: string, value: string): string {
   if (name === "nombre") {
@@ -125,7 +125,7 @@ export function ContactForm() {
           placeholder="Tu nombre"
           className={`${INPUT_BASE} ${errors.nombre ? INPUT_ERR : INPUT_OK}`}
         />
-        {errors.nombre && <p className="font-mono text-[10px] text-bordo">{errors.nombre}</p>}
+        {errors.nombre && <p role="alert" className="font-sans text-[13px] text-bordo">{errors.nombre}</p>}
       </div>
 
       {/* Email */}
@@ -143,14 +143,14 @@ export function ContactForm() {
           placeholder="tu@email.com"
           className={`${INPUT_BASE} ${errors.email ? INPUT_ERR : INPUT_OK}`}
         />
-        {errors.email && <p className="font-mono text-[10px] text-bordo">{errors.email}</p>}
+        {errors.email && <p role="alert" className="font-sans text-[13px] text-bordo">{errors.email}</p>}
       </div>
 
       {/* Empresa (opcional) */}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="cf-empresa" className={LABEL}>
           Empresa u organización{" "}
-          <span className="normal-case tracking-normal opacity-50 font-sans text-[length:var(--fs-micro)]">(opcional)</span>
+          <span className="normal-case tracking-normal opacity-75 font-sans text-[length:var(--fs-micro)]">(opcional)</span>
         </label>
         <input
           id="cf-empresa"
@@ -159,7 +159,7 @@ export function ContactForm() {
           autoComplete="organization"
           value={form.empresa}
           onChange={(e) => setForm({ ...form, empresa: e.target.value })}
-          placeholder="Nombre de tu empresa o proyecto"
+          placeholder="Tu empresa o proyecto"
           className={`${INPUT_BASE} ${INPUT_OK}`}
         />
       </div>
@@ -203,7 +203,7 @@ export function ContactForm() {
           placeholder="Contame en qué puedo ayudarte..."
           className={`${INPUT_BASE} ${errors.mensaje ? INPUT_ERR : INPUT_OK} resize-none`}
         />
-        {errors.mensaje && <p className="font-mono text-[10px] text-bordo">{errors.mensaje}</p>}
+        {errors.mensaje && <p role="alert" className="font-sans text-[13px] text-bordo">{errors.mensaje}</p>}
       </div>
 
       {/* Submit */}
@@ -213,7 +213,7 @@ export function ContactForm() {
         aria-busy={submitting}
         whileTap={submitting ? undefined : { scale: tapScale }}
         transition={springSnappy}
-        className="mt-1 inline-flex items-center justify-center gap-2 bg-terracota text-white px-6 py-3.5 rounded-full font-sans font-semibold hover:bg-terracota/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+        className="mt-1 inline-flex items-center justify-center gap-2 bg-bordo text-hueso px-6 py-3.5 rounded-full font-sans font-semibold hover:bg-bordo-oscuro transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         style={{ fontSize: "var(--fs-caption)" }}
       >
         {submitting ? "Enviando…" : "Enviar consulta"}
@@ -222,13 +222,13 @@ export function ContactForm() {
 
       {/* WhatsApp — alternativa secundaria */}
       <div className="flex items-center justify-center gap-2">
-        <span className="font-sans text-gris-tx/45" style={{ fontSize: "var(--fs-eyebrow)" }}>¿Preferís WhatsApp?</span>
+        <span className="font-sans text-gris-tx/70" style={{ fontSize: "var(--fs-caption)" }}>¿Preferís WhatsApp?</span>
         <a
           href={WA_HREF}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-10 items-center gap-1.5 font-sans font-medium text-gris-tx/60 hover:text-marino transition-colors"
-          style={{ fontSize: "var(--fs-eyebrow)" }}
+          className="inline-flex min-h-10 items-center gap-1.5 font-sans font-medium text-bordo underline decoration-dorado/60 underline-offset-4 hover:decoration-bordo transition-colors"
+          style={{ fontSize: "var(--fs-caption)" }}
         >
           <IconWA />
           Escribime por acá
@@ -236,7 +236,7 @@ export function ContactForm() {
       </div>
 
       {serverError && (
-        <p className="font-mono text-[10px] text-bordo/80 text-center">
+        <p role="alert" className="font-sans text-[13px] text-bordo text-center">
           Algo falló. Escribime a {SITE_EMAIL}
         </p>
       )}

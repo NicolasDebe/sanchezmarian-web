@@ -60,12 +60,14 @@ export function Conexiones({
           </p>
         ) : null}
 
-        {/* Pills */}
-        <ul className="mt-12 flex flex-wrap justify-center gap-3">
+        {/* Pills. Sin efecto al pasar el mouse: no son links, y el relleno
+            bordó al hover las hacía parecer botones. max-w-2xl reparte las
+            filas parejas (antes quedaba una sola píldora en la última). */}
+        <ul className="mx-auto mt-12 flex max-w-2xl flex-wrap justify-center gap-3">
           {connections.map((item) => (
             <li key={item.id}>
               <span
-                className="inline-flex select-none items-center rounded-full border border-bordo/40 font-sans text-bordo transition-colors duration-300 hover:bg-bordo hover:text-hueso"
+                className="inline-flex items-center rounded-full border border-bordo/40 font-sans text-bordo"
                 style={{ padding: "10px 20px", fontSize: "calc(14px * var(--text-scale))" }}
               >
                 {item.label}

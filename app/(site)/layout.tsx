@@ -4,6 +4,7 @@ import { WhatsAppFloat } from "@/components/whatsapp-float"
 import { DesignPreviewBridge } from "@/components/design-preview-bridge"
 import { TextSizePreviewBridge } from "@/components/text-size-preview-bridge"
 import { getGlobalContent } from "@/lib/global-content"
+import { MotionProvider } from "@/components/ui/motion-provider"
 
 /**
  * Layout del sitio público. Incluye <Navbar> y <Footer> una sola vez para todas
@@ -18,7 +19,7 @@ export default async function SiteLayout({
   const global = await getGlobalContent()
 
   return (
-    <>
+    <MotionProvider>
       {/* Skip link: primer elemento focuseable; salta navegación con teclado/lector. */}
       <a
         href="#main-content"
@@ -41,6 +42,6 @@ export default async function SiteLayout({
       <WhatsAppFloat />
       <DesignPreviewBridge />
       <TextSizePreviewBridge />
-    </>
+    </MotionProvider>
   )
 }

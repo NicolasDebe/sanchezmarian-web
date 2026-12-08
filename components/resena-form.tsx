@@ -33,8 +33,8 @@ const HELP = "font-sans text-gris-bordo/70 leading-relaxed"
 // text-base (16px) evita el zoom automático de iOS al enfocar un input.
 const INPUT_BASE =
   "bg-hueso border rounded-xl px-4 py-3 font-sans text-base text-negro-bordo placeholder:text-gris-bordo/35 focus:outline-none transition-colors w-full"
-const INPUT_OK = "border-gris-bordo/20 focus:border-bordo/60"
-const INPUT_ERR = "border-bordo focus:border-bordo"
+const INPUT_OK = "border-gris-bordo/20 focus:border-bordo focus:shadow-[0_0_0_4px_rgba(102,0,31,0.08)]"
+const INPUT_ERR = "border-bordo focus:border-bordo focus:shadow-[0_0_0_4px_rgba(102,0,31,0.08)]"
 
 /** Etiquetas y textos que cambian según quién escribe. */
 const COPY: Record<
@@ -245,6 +245,15 @@ export function ResenaForm() {
             )
           })}
         </div>
+
+        {/* La indicación va acá, pegada a las opciones y a color pleno: dentro
+            del bloque bloqueado quedaba al 40% de opacidad, justo el texto que
+            dice qué hacer. */}
+        {locked && (
+          <p className={`${HELP} mt-3`} style={{ fontSize: "var(--fs-caption)" }}>
+            Elegí una de las dos opciones de arriba para seguir.
+          </p>
+        )}
       </motion.fieldset>
 
       {/* ── 2. Resto del formulario: bloqueado hasta que elija ── */}
@@ -255,12 +264,6 @@ export function ResenaForm() {
         }`}
       >
         <legend className="sr-only">Tu reseña</legend>
-
-        {locked && (
-          <p className={HELP} style={{ fontSize: "var(--fs-caption)" }}>
-            Elegí una de las dos opciones de arriba para seguir.
-          </p>
-        )}
 
         {/* Nombre */}
         <Field

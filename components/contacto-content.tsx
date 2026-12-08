@@ -125,7 +125,7 @@ export function ContactoContent({
       <ContactoHero c={hero} scales={scales} />
 
       {/* ── Contacto principal ── */}
-      <section className="bg-hueso-oscuro py-20 lg:py-28">
+      <section data-wa-float-hide className="bg-hueso-oscuro py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-16 lg:gap-20 items-start">
 
           {/* Izquierda — info */}
@@ -143,12 +143,15 @@ export function ContactoContent({
               viewport={viewportOnce}
               className="flex flex-col gap-3"
             >
-              <motion.p variants={fadeUp} className="font-mono uppercase tracking-[0.22em] text-terracota" {...fsStyle(scales?.["info.eyebrow"], { fontSize: "var(--fs-eyebrow)" }, "info.eyebrow")}>
+              <motion.p variants={fadeUp} className="font-mono uppercase tracking-[0.22em] text-bordo" {...fsStyle(scales?.["info.eyebrow"], { fontSize: "var(--fs-eyebrow)" }, "info.eyebrow")}>
                 {info.eyebrow}
               </motion.p>
-              <motion.h2 variants={fadeUp} className="font-playfair font-bold text-marino text-[calc(2rem*var(--text-scale))] leading-[1.1]" {...fsStyle(scales?.["info.title_pre"], undefined, "info.title_pre")}>
-                {info.title_pre}<br />
-                <em className="italic text-terracota">{info.title_accent}</em>
+              {/* Mismo par de colores que el resto de los títulos del sitio
+                  (texto oscuro + acento bordó). El espacio antes del <br> no se
+                  ve, pero evita que el lector de pantalla lea "paranuevos". */}
+              <motion.h2 variants={fadeUp} className="font-playfair font-bold text-negro-bordo text-[calc(2rem*var(--text-scale))] leading-[1.1]" {...fsStyle(scales?.["info.title_pre"], undefined, "info.title_pre")}>
+                {info.title_pre}{" "}<br />
+                <em className="italic text-bordo">{info.title_accent}</em>
               </motion.h2>
             </motion.div>
 
@@ -249,7 +252,7 @@ export function ContactoContent({
               {faq.eyebrow}
             </motion.p>
             <motion.h2 variants={fadeUp} className="font-playfair font-bold text-hueso text-[calc(2rem*var(--text-scale))] sm:text-[calc(2.5rem*var(--text-scale))] leading-[1.1]" {...fsStyle(scales?.["faq.title_pre"], undefined, "faq.title_pre")}>
-              {faq.title_pre}<br />
+              {faq.title_pre}{" "}<br />
               {/* Dorado y no terracota: el bordó claro sobre bordó oscuro no se leía. */}
               <em className="italic text-dorado">{faq.title_accent}</em>
             </motion.h2>

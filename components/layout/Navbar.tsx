@@ -41,6 +41,10 @@ export function Navbar({
   const searchButtonRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
   const reduced = useReducedMotion()
+  // Activo también en las subpáginas: una campaña o una nota del blog marcan
+  // su sección en el menú (antes solo la página índice quedaba resaltada).
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
 
   // Cierra el menú al cambiar de ruta (navegación por link o atrás/adelante).
   // Se ajusta durante el render (patrón recomendado por React) en vez de con un
@@ -98,11 +102,13 @@ export function Navbar({
             <li key={link.href}>
               <Link
                 href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "font-sans text-[length:var(--fs-caption)] font-medium transition-colors tracking-wide whitespace-nowrap",
-                  pathname === link.href
-                    ? "text-hueso"
-                    : "text-hueso/60 hover:text-hueso"
+                  "relative font-sans text-[length:var(--fs-caption)] font-medium transition-colors tracking-wide whitespace-nowrap",
+                  "after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:bg-dorado after:transition-transform after:duration-300",
+                  isActive(link.href)
+                    ? "text-hueso after:scale-x-100"
+                    : "text-hueso/65 hover:text-hueso after:scale-x-0 hover:after:scale-x-100"
                 )}
                 {...fsStyle(scales?.[link.fkey], undefined, link.fkey)}
               >
@@ -171,7 +177,17 @@ export function Navbar({
             </Link>
           </div>
 
+          {/* Entre md y xl el menú está colapsado: el CTA queda igual a la vista
+              (en el teléfono no entra junto al logo; ahí está el WhatsApp). */}
+          <Link
+            href="/#contacto"
+            className="hidden rounded-full bg-hueso px-4 py-2 font-sans text-[length:var(--fs-caption)] font-semibold text-bordo transition-colors hover:bg-arena md:inline-flex xl:hidden"
+          >
+            Conversemos
+          </Link>
+
           <button
+            type="button"
             onClick={() => {
               setIsMenuOpen(false)
               setIsSearchOpen(true)
@@ -185,6 +201,7 @@ export function Navbar({
           </button>
 
           <button
+            type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="xl:hidden flex items-center justify-center min-h-11 min-w-11 -mr-2 text-hueso/70 hover:text-hueso transition-colors"
             aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
@@ -228,15 +245,15 @@ export function Navbar({
                     <Link
                       href={link.href}
                       onClick={() => setIsMenuOpen(false)}
-                      aria-current={pathname === link.href ? "page" : undefined}
+                      aria-current={isActive(link.href) ? "page" : undefined}
                       className={cn(
                         "flex min-h-12 items-center gap-3 font-sans text-[length:var(--fs-body-lg)] font-medium transition-colors",
-                        pathname === link.href ? "text-hueso" : "text-hueso/60"
+                        isActive(link.href) ? "text-hueso" : "text-hueso/65"
                       )}
                       {...fsStyle(scales?.[link.fkey], undefined, link.fkey)}
                     >
                       {link.label}
-                      {pathname === link.href && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-dorado" />}
+                      {isActive(link.href) && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-dorado" />}
                     </Link>
                   </li>
                 ))}
@@ -262,7 +279,7 @@ export function Navbar({
                   <Mail size={18} strokeWidth={1.5} />
                   Escribime por email
                 </a>
-                <p className="flex items-center justify-center gap-1.5 pt-1 font-sans text-[length:var(--fs-eyebrow)] text-hueso/50">
+                <p className="flex items-center justify-center gap-1.5 pt-1 font-sans text-[length:var(--fs-eyebrow)] text-hueso/70">
                   <MapPin size={13} strokeWidth={1.5} />
                   Mendoza, Argentina
                 </p>

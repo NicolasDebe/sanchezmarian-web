@@ -70,6 +70,9 @@ export function EstrategiaEnAccion({
                       alt=""
                       width={120}
                       height={56}
+                      // multiply: el fondo blanco del archivo se funde con el
+                      // hueso de la tarjeta (si no, queda un recuadro blanco).
+                      className="mix-blend-multiply"
                       style={{ width: "auto", height: "auto", maxWidth: 120, maxHeight: 56, objectFit: "contain" }}
                     />
                   ) : null}

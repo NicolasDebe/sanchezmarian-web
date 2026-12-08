@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { IconWhatsApp } from "@/components/ui/icon-whatsapp"
 import { WHATSAPP_HREF } from "@/lib/constants"
@@ -16,6 +17,10 @@ import { WHATSAPP_HREF } from "@/lib/constants"
  * - Tooltip "Hablar por WhatsApp" solo en desktop.
  * - En mobile se eleva cuando la <MobileCtaBar> (barra inferior de /servicios y
  *   /campanas, visible tras el 50% de scroll) está activa, para no superponerse.
+ * - Se esconde mientras haya en pantalla una zona marcada con
+ *   `data-wa-float-hide` (cierre «Conversemos», formulario de /contacto,
+ *   footer): ahí el WhatsApp ya está ofrecido y el botón tapaba el formulario,
+ *   el botón de enviar o los links del pie, sobre todo en el teléfono.
  */
 /** Anillo hueso: separa el botón de cualquier fondo, claro u oscuro. */
 const RING = "0 0 0 2px rgba(254,252,239,0.9)"
@@ -25,6 +30,8 @@ export function WhatsAppFloat() {
   const [mounted, setMounted] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [liftForBar, setLiftForBar] = useState(false)
+  const [inContactZone, setInContactZone] = useState(false)
+  const pathname = usePathname()
 
   // Entrada diferida 1.5s tras la carga.
   useEffect(() => {
@@ -55,12 +62,46 @@ export function WhatsAppFloat() {
     }
   }, [])
 
+  // Zonas de contacto en pantalla → botón oculto. Se vuelve a buscar en cada
+  // cambio de página (el layout, y con él este botón, no se desmonta).
+  useEffect(() => {
+    let io: IntersectionObserver | undefined
+    const raf = requestAnimationFrame(() => {
+      const zones = document.querySelectorAll<HTMLElement>("[data-wa-float-hide]")
+      if (zones.length === 0) {
+        setInContactZone(false)
+        return
+      }
+      const visibles = new Set<Element>()
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) visibles.add(e.target)
+            else visibles.delete(e.target)
+          }
+          setInContactZone(visibles.size > 0)
+          // Al desmontarse no llega el hoverEnd: sin esto el pulso quedaba
+          // apagado para siempre si el mouse estaba encima al esconderse.
+          if (visibles.size > 0) setHovered(false)
+        },
+        // La zona cuenta recién cuando sube por encima del último 20% de la
+        // pantalla (donde vive el botón), no apenas asoma por abajo.
+        { rootMargin: "0px 0px -20% 0px" },
+      )
+      zones.forEach((z) => io!.observe(z))
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      io?.disconnect()
+    }
+  }, [pathname])
+
   // El pulso se pausa en hover y se desactiva con prefers-reduced-motion.
   const pulsing = mounted && !hovered && !reduced
 
   return (
     <AnimatePresence>
-      {mounted && (
+      {mounted && !inContactZone && (
         <motion.a
           href={WHATSAPP_HREF}
           target="_blank"

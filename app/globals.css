@@ -144,6 +144,16 @@ body::after {
   box-shadow: 0 0 0 4px var(--color-bordo);
 }
 
+/* ── Cortes de línea ──
+   Títulos con renglones parejos (sin una palabra sola abajo) y párrafos sin
+   viudas. Mejora progresiva: el navegador que no lo soporta corta como antes. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, blockquote, figcaption, dd { text-wrap: pretty; }
+
+/* Hero del home (desktop): párrafos del subtítulo más juntos que en el resto
+   de los textos largos, para que los botones entren en el primer pantallazo. */
+.hero-copy .rich-inline p + p { margin-top: 0.7em; }
+
 /* Selección de texto en la paleta de la marca. */
 ::selection {
   background: rgba(102, 0, 31, 0.85);
@@ -390,10 +400,14 @@ body::after {
   outline: 2px solid var(--color-dorado);
   outline-offset: 2px;
 }
-/* En mobile el divisor respira un poco menos (16px arriba/abajo). */
+/* En mobile el divisor respira un poco menos (16px arriba/abajo) y el botón
+   de WhatsApp afloja el relleno lateral para entrar en un solo renglón. */
 @media (max-width: 767px) {
   .nl-or-divider {
     margin: 16px 0;
+  }
+  .newsletter-wa-btn {
+    padding: 15px 18px;
   }
 }
 

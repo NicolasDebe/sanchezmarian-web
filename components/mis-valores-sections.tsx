@@ -45,7 +45,11 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.65) 100%)",
+          // Doble velo: de abajo hacia arriba y desde la izquierda. La foto es
+          // muy clara abajo a la izquierda (ventanal, piso) y el título blanco
+          // quedaba casi sin contraste sobre ella.
+          background:
+            "linear-gradient(180deg, transparent 38%, rgba(0,0,0,0.5) 72%, rgba(0,0,0,0.78) 100%), linear-gradient(90deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 45%, transparent 65%)",
         }}
       />
 
@@ -58,11 +62,11 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
           <motion.p
             {...satellite(0)}
             {...fsStyle(scales?.["hero.eyebrow"], {
-              fontFamily: "DM Mono, monospace",
+              fontFamily: "var(--font-dm-mono), monospace",
               fontSize: "var(--fs-eyebrow)",
               letterSpacing: ".15em",
               textTransform: "uppercase",
-              color: "rgba(254,252,239,0.65)",
+              color: "rgba(254,252,239,0.8)",
               marginBottom: "14px",
             }, "hero.eyebrow")}
           >
@@ -72,17 +76,18 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
           <h1
             aria-label={`${c.h1_pre} ${c.h1_accent}`}
             {...fsStyle(scales?.["hero.h1_pre"], {
-              fontFamily: "Playfair Display, serif",
+              fontFamily: "var(--font-playfair-display), serif",
               color: "#FEFCEF",
               fontWeight: 700,
               margin: 0,
+              textShadow: "0 1px 28px rgba(0,0,0,0.3)",
             }, "hero.h1_pre")}
           >
             <HeroWords
               text={c.h1_pre}
               as="span"
               ariaHidden
-              style={{ display: "block", fontSize: "calc(clamp(1.3rem, 3vw, 2.2rem) * var(--text-scale))", fontWeight: 600, opacity: 0.88 }}
+              style={{ display: "block", fontSize: "calc(clamp(1.3rem, 3vw, 2.2rem) * var(--text-scale))", fontWeight: 600, opacity: 0.92 }}
             />{" "}
             <HeroWords
               text={c.h1_accent}
@@ -207,7 +212,7 @@ function PilaresSection({ c, scales }: { c: Record<string, string>; scales?: Fie
               className="group pt-8 cursor-default"
             >
               <div className="w-full h-px bg-dorado/20 mb-8" />
-              <span className="block font-mono text-bordo opacity-60 group-hover:opacity-100 transition-opacity duration-300 mb-3" style={{ fontSize: "var(--fs-micro)" }}>
+              <span className="block font-mono text-bordo opacity-75 group-hover:opacity-100 transition-opacity duration-300 mb-3" style={{ fontSize: "var(--fs-micro)" }}>
                 {pilar.num}
               </span>
               <p className="font-playfair font-bold text-negro-bordo leading-[1.15] mb-3 transition-transform duration-300 ease-out group-hover:-translate-y-1" {...fsStyle(scales?.[`pilares.pilar_${pilar.n}_title`], { fontSize: "var(--fs-lead)" }, `pilares.pilar_${pilar.n}_title`)}>

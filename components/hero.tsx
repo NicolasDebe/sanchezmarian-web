@@ -173,44 +173,50 @@ function HeroMobile({ c, scales }: { c: Record<string, string>; scales?: FieldSc
 }
 
 /* ════════════════════════════════════════════════════════════════════════
-   DESKTOP (hidden md:block) — layout existente aprobado, sin cambios: foto
-   full-bleed con overlay y texto a la izquierda centrado vertical.
+   DESKTOP (hidden md:flex) — foto full-bleed a pantalla completa con overlay
+   y texto a la izquierda centrado vertical. La sección mide la pantalla (menos
+   el nav) para que los botones entren en el primer pantallazo.
    ════════════════════════════════════════════════════════════════════════ */
 function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldScaleMap }) {
   const satellite = useHeroSatellite(heroSatelliteDelay(c.h1))
 
   return (
-    <section className="relative w-full overflow-hidden hidden md:block">
+    <section
+      className="relative hidden w-full items-center overflow-hidden md:flex"
+      // Alto: la pantalla menos el nav (72px), con el piso de siempre. Antes el
+      // alto lo daba la foto (1200×800 a lo ancho: 900–1280px) y el texto,
+      // centrado en ese alto, dejaba los botones por debajo del primer
+      // pantallazo en casi cualquier monitor. El texto va en flujo: si es más
+      // largo que la pantalla, la sección crece con él y nunca lo recorta.
+      style={{ minHeight: "max(clamp(640px, 80vh, 720px), calc(100vh - 72px))" }}
+    >
 
-      {/* CAPA 1: IMAGEN — define la altura del hero.
-          next/Image con import estático: width/height intrínsecos (reserva
-          espacio → sin CLS), srcset responsivo (payload menor en mobile) y
-          blur placeholder. En desktop la altura es h-auto (la imagen 1200×800
-          a pleno ancho da ~850–960px), con un piso clamp(640px,80vh,720px) y
-          SIN techo de vh: así el hero crece con su contenido y no recorta el
-          texto largo a 100% de zoom (un max-h-screen anclaba el alto al
-          viewport y bajo zoom-in dejaba el texto afuera). */}
+      {/* CAPA 1: IMAGEN — cubre toda la sección (object-cover anclado arriba:
+          la cara de Marian queda siempre a la vista). next/Image con import
+          estático: srcset responsivo y blur placeholder, sin CLS (la caja la
+          define la sección, no la imagen). */}
       <Image
         src={heroMarian}
         alt="Marian Sánchez — Comunicación estratégica en Mendoza"
+        fill
         preload
         quality={90}
         placeholder="blur"
         sizes="100vw"
-        className="block w-full object-cover object-top absolute inset-0 h-full md:static md:h-auto md:min-h-[clamp(640px,80vh,720px)]"
+        className="object-cover object-top"
       />
 
       {/* CAPA 2: OVERLAY DESKTOP — horizontal */}
       <div
-        className="absolute inset-0 pointer-events-none hidden md:block"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background:
             "linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 30%, rgba(0,0,0,0.2) 55%, transparent 75%)",
         }}
       />
 
-      {/* CAPA 3: TEXTO — absolute inset-0 centrado vertical, alineado izquierda. */}
-      <div className="absolute inset-0 flex items-center py-20">
+      {/* CAPA 3: TEXTO — en flujo, centrado vertical, alineado a la izquierda. */}
+      <div className="relative w-full py-10 lg:py-12">
         <div className="w-full max-w-7xl mx-auto px-6 lg:px-12">
 
           <div className="max-w-xl">
@@ -218,7 +224,7 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
             {/* PILL GEOLOCALIZACIÓN — solo en el hero del home */}
             <motion.div
               {...satellite(0)}
-              className="inline-flex items-center gap-2 rounded-2xl px-4 py-2 mb-6"
+              className="inline-flex items-center gap-2 rounded-2xl px-4 py-2 mb-5"
               style={{
                 background: "rgba(254,252,239,0.10)",
                 backdropFilter: "blur(4px)",
@@ -247,10 +253,11 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
                 {...fsStyle(scales?.["hero.eyebrow"], {
                   fontFamily: "var(--font-dm-mono), monospace",
                   fontSize: "var(--fs-eyebrow)",
-                  letterSpacing: "0.15em",
+                  letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  color: "rgba(254,252,239,0.65)",
-                  marginBottom: "20px",
+                  color: "rgba(254,252,239,0.72)",
+                  marginBottom: "18px",
+                  maxWidth: "36rem",
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
@@ -281,11 +288,12 @@ function HeroDesktop({ c, scales }: { c: Record<string, string>; scales?: FieldS
               {...fsStyle(scales?.["hero.subtitle"], {
                 fontFamily: "var(--font-dm-sans), sans-serif",
                 fontSize: "calc(clamp(0.85rem, 1.35vw, 0.98rem) * var(--text-scale))",
-                color: "rgba(254,252,239,0.8)",
-                lineHeight: 1.7,
+                color: "rgba(254,252,239,0.82)",
+                lineHeight: 1.65,
                 maxWidth: "520px",
-                marginBottom: "28px",
+                marginBottom: "26px",
               }, "hero.subtitle")}
+              className="hero-copy"
             >
               <RichText html={c.subtitle} className="rich-inline" />
             </motion.div>

@@ -78,8 +78,8 @@ function TimelineCard({ ap }: { ap: DbClipping }) {
       <span
         className="font-mono shrink-0"
         style={{
-          fontSize: "calc(8px * var(--text-scale))",
-          padding: "2px 6px",
+          fontSize: "var(--fs-micro)",
+          padding: "2px 7px",
           borderRadius: 4,
           background: "var(--color-arena)",
           color: "var(--color-gris-bordo)",
@@ -493,23 +493,26 @@ function ToggleAllButton({
   const [hov, setHov] = useState(false)
   return (
     <button
+      type="button"
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       onClick={onToggle}
-      className="font-sans shrink-0 cursor-pointer self-end"
+      className="font-sans font-medium shrink-0 cursor-pointer self-end"
       style={{
-        fontSize: "var(--fs-eyebrow)",
+        // Píldora, como el resto de los botones del sitio (antes era el único
+        // rectángulo de esquinas rectas).
+        fontSize: "var(--fs-caption)",
         color: "var(--color-bordo)",
-        background: "transparent",
-        border: `1px solid ${hov ? "var(--color-dorado)" : "rgba(201,168,130,0.5)"}`,
-        borderRadius: 4,
+        background: hov ? "rgba(102,0,31,0.05)" : "transparent",
+        border: `1px solid ${hov ? "var(--color-bordo)" : "rgba(102,0,31,0.3)"}`,
+        borderRadius: 999,
         // Área táctil ≥44px (mobile): minHeight + centrado flex.
         minHeight: 44,
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "10px 16px",
-        transition: "border-color 0.15s ease",
+        padding: "10px 20px",
+        transition: "border-color 0.15s ease, background 0.15s ease",
         whiteSpace: "nowrap",
         marginBottom: 4,
       }}
@@ -735,10 +738,12 @@ export function CasosClient({
             initial="hidden"
             whileInView="visible"
             viewport={viewportOnce}
-            className="flex flex-wrap gap-3 mb-14"
+            // En el teléfono la fila scrollea de costado (como los filtros de
+            // /campanas): con 13 clientes en varias filas ocupaba media pantalla.
+            className="no-scrollbar -mx-6 mb-14 flex gap-3 overflow-x-auto px-6 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {clientsData.map(({ client }) => (
-              <motion.div key={client.slug} variants={fadeUp}>
+              <motion.div key={client.slug} variants={fadeUp} className="shrink-0">
                 <IndexButton
                   label={client.name}
                   onClick={() => handleIndexClick(client.slug)}
@@ -783,7 +788,7 @@ export function CasosClient({
               fontWeight: 400,
             }}
           >
-            ¿Querés resultados así
+            ¿Querés resultados así{" "}
             <br />
             <em className="italic font-bold" style={{ color: "var(--color-dorado)" }}>
               para tu marca?

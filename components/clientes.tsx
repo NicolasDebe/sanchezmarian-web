@@ -1,27 +1,68 @@
 "use client"
 
 import { useRef } from "react"
-import Image from "next/image"
+import Image, { type StaticImageData } from "next/image"
+import logoCapilla from "@/public/images/logos/logo-capilla-acutis.png"
+import logoColegio from "@/public/images/logos/logo-colegio-notarial.png"
+import logoBolsa from "@/public/images/logos/logo-bolsa-comercio.png"
+import logoPresidente from "@/public/images/logos/logo-presidente.png"
+import logoQuienvino from "@/public/images/logos/logo-quienvino.png"
+import logoAgrocosecha from "@/public/images/logos/logo-agrocosecha.png"
+import logoChakaymanta from "@/public/images/logos/logo-chakaymanta.png"
+import logoRegenera from "@/public/images/logos/logo-mendoza-regenera.png"
+import logoFuerza from "@/public/images/logos/logo-fuerza-silenciosa.jpg"
+import logoMeneo from "@/public/images/logos/logo-meneo.png"
+import logoMfmc from "@/public/images/logos/logo-mfmc.png"
+import logoChefs from "@/public/images/logos/logo-noche-chefs.webp"
 import { motion, useInView } from "motion/react"
 import { fallbacksFor } from "@/lib/home-schema"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const LOGOS = [
-  { src: "/images/logos/logo-capilla-acutis.png",    alt: "Capilla Carlo Acutis" },
-  { src: "/images/logos/logo-colegio-notarial.png",  alt: "Colegio Notarial de Mendoza" },
-  { src: "/images/logos/logo-bolsa-comercio.png",    alt: "Bolsa de Comercio de Mendoza" },
-  { src: "/images/logos/logo-presidente.png",        alt: "Grupo Presidente" },
-  { src: "/images/logos/logo-quienvino.png",         alt: "QuienVino App" },
-  { src: "/images/logos/logo-agrocosecha.png",       alt: "Agrocosecha" },
-  { src: "/images/logos/logo-chakaymanta.png",       alt: "Esc. Vendimia Chakaymanta" },
-  { src: "/images/logos/logo-mendoza-regenera.png",  alt: "Cluster Mendoza Regenera" },
-  { src: "/images/logos/logo-fuerza-silenciosa.jpg", alt: "Fuerza Silenciosa" },
-  { src: "/images/logos/logo-meneo.png",             alt: "Dra. María Elina Meneo" },
-  { src: "/images/logos/logo-mfmc.png",              alt: "María Florencia Mouradian" },
-  { src: "/images/logos/logo-noche-chefs.webp",      alt: "La Noche de los Chefs" },
+/**
+ * Imports estáticos (no rutas en texto): la URL final lleva un hash del
+ * contenido, así un logo actualizado nunca sale de una copia vieja en caché
+ * (con la ruta fija, el optimizador de imágenes seguía sirviendo la versión
+ * anterior y el muro se medía con proporciones que ya no existían). Ancho y
+ * alto salen del archivo, recortado al logo y sin márgenes blancos.
+ *
+ * k: ajuste óptico. Un logo macizo (círculo negro, letras gruesas) pesa más que
+ * uno de trazo fino al mismo tamaño; k lo compensa para que el muro se lea
+ * parejo. 1 = sin ajuste.
+ */
+const LOGOS: { img: StaticImageData; alt: string; k: number }[] = [
+  { img: logoCapilla,     alt: "Capilla Carlo Acutis",         k: 1 },
+  { img: logoColegio,     alt: "Colegio Notarial de Mendoza",  k: 1.1 },
+  { img: logoBolsa,       alt: "Bolsa de Comercio de Mendoza", k: 0.92 },
+  { img: logoPresidente,  alt: "Grupo Presidente",             k: 1 },
+  { img: logoQuienvino,   alt: "QuienVino App",                k: 0.9 },
+  { img: logoAgrocosecha, alt: "Agrocosecha",                  k: 0.9 },
+  { img: logoChakaymanta, alt: "Esc. Vendimia Chakaymanta",    k: 1.05 },
+  { img: logoRegenera,    alt: "Cluster Mendoza Regenera",     k: 0.95 },
+  { img: logoFuerza,      alt: "Fuerza Silenciosa",            k: 1 },
+  { img: logoMeneo,       alt: "Dra. María Elina Meneo",       k: 1.15 },
+  { img: logoMfmc,        alt: "María Florencia Mouradian",    k: 0.85 },
+  { img: logoChefs,       alt: "La Noche de los Chefs",        k: 0.85 },
 ]
+
+/** Superficie común (px², en escritorio) y topes del logo dentro de la celda. */
+const LOGO_AREA = 9000
+const LOGO_MAX_W = 200
+const LOGO_MAX_H = 100
+
+/**
+ * Ancho del logo en escritorio. Todos ocupan la MISMA superficie (no el mismo
+ * alto): con alto fijo, los apaisados ("PRESIDENTE") quedaban como una raya y
+ * los cuadrados (escudos, círculos) se veían enormes.
+ */
+function logoWidth({ img, k }: { img: StaticImageData; k: number }): number {
+  const ratio = img.width / img.height
+  let width = Math.sqrt(LOGO_AREA * ratio) * k
+  if (width > LOGO_MAX_W) width = LOGO_MAX_W
+  if (width / ratio > LOGO_MAX_H) width = LOGO_MAX_H * ratio
+  return Math.round(width)
+}
 
 export function Clientes({
   content,
@@ -95,12 +136,14 @@ export function Clientes({
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
         variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.04, delayChildren: 0.25 } } }}
-        className="mx-auto grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-dorado/30 bg-dorado/25 sm:grid-cols-3 lg:grid-cols-4"
+        // --logo-s escala los logos con la celda (2 columnas en el teléfono,
+        // 3 en tablet, 4 en escritorio).
+        className="mx-auto grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-dorado/30 bg-dorado/25 [--logo-s:0.62] sm:grid-cols-3 sm:[--logo-s:0.8] lg:grid-cols-4 lg:[--logo-s:1]"
         aria-label="Marcas acompañadas"
       >
         {LOGOS.map((logo) => (
           <motion.li
-            key={logo.src}
+            key={logo.alt}
             variants={{
               hidden: { opacity: 0, y: 10 },
               visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
@@ -108,12 +151,11 @@ export function Clientes({
             className="group flex h-[108px] items-center justify-center bg-white px-6 sm:h-[128px] lg:h-[150px] lg:px-10"
           >
             <Image
-              src={logo.src}
+              src={logo.img}
               alt={logo.alt}
-              width={200}
-              height={110}
-              sizes="(min-width: 1024px) 200px, 140px"
-              className="h-auto max-h-[64px] w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:max-h-[76px] lg:max-h-[92px]"
+              sizes="(min-width: 1024px) 200px, 130px"
+              className="h-auto max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              style={{ width: `calc(${logoWidth(logo)}px * var(--logo-s))` }}
             />
           </motion.li>
         ))}

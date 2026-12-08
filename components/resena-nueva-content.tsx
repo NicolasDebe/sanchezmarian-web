@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { Logo } from "@/components/layout/Logo"
 import { motion } from "motion/react"
 import { ResenaForm } from "@/components/resena-form"
 import {
@@ -13,7 +13,7 @@ import { fadeUp, fadeUpStagger } from "@/lib/animations"
 
 /**
  * Página autónoma de carga de reseñas: se comparte por WhatsApp y se abre sola,
- * sin la navegación del sitio. Por eso arriba va solo el nombre (link a home) y
+ * sin la navegación del sitio. Por eso arriba va solo el logo (link a home) y
  * el ancho está pensado mobile-first — la mayoría entra desde el teléfono.
  *
  * El copy es fijo por ahora; cuando se migre al CMS sale de un esquema
@@ -38,13 +38,7 @@ export function ResenaNuevaContent() {
       {/* Cabecera mínima: la página se abre sola desde un link compartido, así
           que necesita al menos una salida hacia el sitio. */}
       <header className="mx-auto flex max-w-[680px] items-center px-5 pt-7 sm:px-8">
-        <Link
-          href="/"
-          className="font-playfair text-negro-bordo transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bordo"
-          style={{ fontSize: "var(--fs-lead)" }}
-        >
-          Marian<span className="text-bordo">.</span>
-        </Link>
+        <Logo variant="positive" height={30} priority />
       </header>
 
       <main

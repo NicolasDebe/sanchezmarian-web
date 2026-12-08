@@ -79,8 +79,11 @@ export function Ideas({ content, scales }: { content?: Record<string, string>; s
                 </div>
 
                 <div className={`flex flex-col gap-1 lg:mt-6 lg:gap-2 ${isLast ? "" : "pb-10 lg:pb-0"}`}>
+                  {/* En escritorio cada título reserva dos renglones: así las
+                      bajadas de los 5 pasos arrancan a la misma altura aunque
+                      un título ocupe una línea y otro dos. */}
                   <h3
-                    className="font-sans font-semibold text-negro-bordo text-balance"
+                    className="font-sans font-semibold text-negro-bordo text-balance lg:min-h-[2.4em]"
                     {...fsStyle(scales?.[`metodo.step_${paso.n}_title`], { fontSize: "var(--fs-body-lg)", lineHeight: "var(--lh-snug)" }, `metodo.step_${paso.n}_title`)}
                   >
                     {paso.title}
