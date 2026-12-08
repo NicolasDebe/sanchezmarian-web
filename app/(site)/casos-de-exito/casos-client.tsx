@@ -3,7 +3,6 @@
 import React, { useState } from "react"
 import Image from "next/image"
 import { motion, AnimatePresence } from "motion/react"
-import Link from "next/link"
 import { ArrowRight, ChevronDown, Headphones } from "lucide-react"
 import { AudioPlayer } from "@/components/audio-player"
 import {
@@ -28,14 +27,6 @@ const FORMAT_BORDER: Record<string, string> = {
   TV:        "var(--color-dorado)",
   Radio:     "var(--color-gris-bordo)",
   Streaming: "var(--color-bordo-claro)",
-}
-
-const FORMAT_BADGE: Record<string, { bg: string; color: string; label: string }> = {
-  TV:        { bg: "var(--color-bordo)",       color: "var(--color-hueso)",      label: "TV" },
-  Radio:     { bg: "var(--color-gris-bordo)",  color: "var(--color-hueso)",      label: "Radio" },
-  Gráfico:   { bg: "var(--color-negro-bordo)", color: "var(--color-hueso)",      label: "Diario" },
-  Digital:   { bg: "var(--color-dorado)",      color: "var(--color-negro-bordo)", label: "Digital" },
-  Streaming: { bg: "var(--color-bordo-claro)", color: "var(--color-negro-bordo)", label: "Stream" },
 }
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -333,6 +324,8 @@ function TimelineClientBlock({
       {/* Header button */}
       <button
         onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={`cliente-${client.slug}-notas`}
         onMouseEnter={() => setHov(true)}
         onMouseLeave={() => setHov(false)}
         className="w-full text-left"
@@ -387,6 +380,16 @@ function TimelineClientBlock({
             {client.name}
           </span>
 
+          {/* Cuántas notas hay adentro: ayuda a elegir qué abrir. */}
+          {apariciones.length > 0 && (
+            <span
+              className="hidden shrink-0 font-mono uppercase sm:inline"
+              style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-gris-bordo)", opacity: 0.7 }}
+            >
+              {apariciones.length} {apariciones.length === 1 ? "nota" : "notas"}
+            </span>
+          )}
+
           <div
             className="shrink-0"
             style={{
@@ -414,6 +417,7 @@ function TimelineClientBlock({
         {isOpen && (
           <motion.div
             key="body"
+            id={`cliente-${client.slug}-notas`}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             // Colapso (exit) más rápido que la apertura (~60%).
@@ -523,7 +527,10 @@ export function CasosClient({
   content,
   clientsData,
   scales,
+  newsletter,
 }: {
+  /** Bloque newsletter (server) que va ANTES del cierre, como en el resto del sitio. */
+  newsletter?: React.ReactNode
   content?: {
     hero?: Record<string, string>
     stats?: Record<string, string>
@@ -754,6 +761,8 @@ export function CasosClient({
           </div>
         </div>
       </section>
+
+      {newsletter}
 
       {/* ── BLOQUE 4 — CTA ────────────────────────────────────────────────── */}
       <section className="bg-bordo" style={{ paddingTop: 100, paddingBottom: 100 }}>

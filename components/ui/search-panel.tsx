@@ -63,6 +63,16 @@ async function loadIndex(): Promise<IndexedDoc[]> {
   return inFlight
 }
 
+/**
+ * Empieza a bajar el índice ANTES de abrir el panel (al pasar el mouse, tocar o
+ * enfocar el botón Buscar): así, al abrirlo, los resultados ya están y no se ve
+ * «Cargando el contenido del sitio…». Una visita que nunca se acerca al botón
+ * sigue sin pedir el JSON.
+ */
+export function prefetchSearchIndex() {
+  void loadIndex()
+}
+
 /** Atajos del estado vacío: adónde va la gente cuando no sabe qué buscar. */
 const SHORTCUTS: { label: string; href: string }[] = [
   { label: "Campañas", href: "/campanas" },

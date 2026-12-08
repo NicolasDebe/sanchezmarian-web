@@ -460,6 +460,22 @@ body::after {
   margin-top: 0;
 }
 
+/* Vista pública de artículos (detalle de campaña). NO aplica al editor de
+   /admin. Los párrafos vacíos y la bajada se resuelven al armar la página
+   (components/campana-detail.tsx): el compilador de CSS descarta :has(). */
+.rich-article p.article-lead {
+  font-family: var(--font-playfair-display), serif;
+  font-size: calc(clamp(18px, 1.6vw, 21px) * var(--text-scale));
+  line-height: 1.6;
+  color: var(--color-negro-bordo);
+  margin-bottom: 32px;
+}
+.rich-article p.article-lead strong { font-weight: 600; }
+@media (min-width: 1024px) {
+  .rich-article p { font-size: 17px; }
+}
+.rich-article a { overflow-wrap: anywhere; }
+
 .rich-content a {
   color: var(--color-bordo);
   font-weight: 500;

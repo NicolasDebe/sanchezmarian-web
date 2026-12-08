@@ -113,7 +113,7 @@ export function ResenaQuote({ resena }: { resena: PublicTestimonial }) {
           href={resena.author_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-fit font-sans font-semibold text-negro-bordo underline decoration-dorado decoration-1 underline-offset-4 transition-colors hover:text-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
+          className="inline-flex min-h-10 w-fit items-center font-sans font-semibold text-negro-bordo underline decoration-dorado decoration-1 underline-offset-4 transition-colors hover:text-bordo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
           style={{ fontSize: "var(--fs-lead)" }}
         >
           {resena.author_name}

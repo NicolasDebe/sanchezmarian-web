@@ -169,7 +169,7 @@ export function ContactoContent({
                       {label}
                     </p>
                     {href ? (
-                      <a href={href} className="font-sans text-marino hover:text-terracota transition-colors" {...fsStyle(scales?.[`info.${field}`], { fontSize: "var(--fs-caption)" }, `info.${field}`)}>
+                      <a href={href} className="inline-flex min-h-10 items-center font-sans text-marino hover:text-terracota transition-colors" {...fsStyle(scales?.[`info.${field}`], { fontSize: "var(--fs-caption)" }, `info.${field}`)}>
                         {value}
                       </a>
                     ) : (

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { NAV_ITEMS, WHATSAPP_HREF, SITE_EMAIL, SOCIAL_LINKS } from "@/lib/constants"
 import { Logo } from "@/components/layout/Logo"
 import { IconWhatsApp } from "@/components/ui/icon-whatsapp"
-import { SearchPanel } from "@/components/ui/search-panel"
+import { SearchPanel, prefetchSearchIndex } from "@/components/ui/search-panel"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 
 export function Navbar({
@@ -43,9 +43,13 @@ export function Navbar({
   const reduced = useReducedMotion()
 
   // Cierra el menú al cambiar de ruta (navegación por link o atrás/adelante).
-  useEffect(() => {
+  // Se ajusta durante el render (patrón recomendado por React) en vez de con un
+  // efecto, que dispara un render extra en cascada.
+  const [menuPath, setMenuPath] = useState(pathname)
+  if (menuPath !== pathname) {
+    setMenuPath(pathname)
     setIsMenuOpen(false)
-  }, [pathname])
+  }
 
   // Ctrl/Cmd + K abre el buscador desde cualquier página. El panel maneja su
   // propio Esc; acá solo se escucha la apertura.
@@ -122,6 +126,8 @@ export function Navbar({
               ref={searchButtonRef}
               type="button"
               onClick={() => setIsSearchOpen(true)}
+              onPointerEnter={prefetchSearchIndex}
+              onFocus={prefetchSearchIndex}
               aria-label="Buscar en el sitio"
               title="Buscar (Ctrl + K)"
               className="group flex items-center gap-2 rounded-full border border-hueso/35 bg-hueso/10 px-3.5 text-hueso transition-colors duration-200 hover:border-dorado hover:bg-hueso/20"
@@ -159,7 +165,7 @@ export function Navbar({
             </div>
             <Link
               href="/#contacto"
-              className="rounded-md bg-hueso px-5 py-2.5 font-sans text-[length:var(--fs-caption)] font-medium text-bordo transition-colors hover:bg-arena"
+              className="rounded-full bg-hueso px-5 py-2.5 font-sans text-[length:var(--fs-caption)] font-semibold text-bordo transition-colors hover:bg-arena"
             >
               Conversemos
             </Link>
@@ -170,6 +176,8 @@ export function Navbar({
               setIsMenuOpen(false)
               setIsSearchOpen(true)
             }}
+            onTouchStart={prefetchSearchIndex}
+            onPointerEnter={prefetchSearchIndex}
             className="xl:hidden flex items-center justify-center min-h-11 min-w-11 text-hueso transition-colors"
             aria-label="Buscar en el sitio"
           >
@@ -220,13 +228,15 @@ export function Navbar({
                     <Link
                       href={link.href}
                       onClick={() => setIsMenuOpen(false)}
+                      aria-current={pathname === link.href ? "page" : undefined}
                       className={cn(
-                        "flex min-h-12 items-center font-sans text-[length:var(--fs-body-lg)] font-medium transition-colors",
+                        "flex min-h-12 items-center gap-3 font-sans text-[length:var(--fs-body-lg)] font-medium transition-colors",
                         pathname === link.href ? "text-hueso" : "text-hueso/60"
                       )}
                       {...fsStyle(scales?.[link.fkey], undefined, link.fkey)}
                     >
                       {link.label}
+                      {pathname === link.href && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-dorado" />}
                     </Link>
                   </li>
                 ))}
@@ -239,8 +249,7 @@ export function Navbar({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-lg py-3.5 font-sans text-[length:var(--fs-body-lg)] font-semibold text-white"
-                  style={{ background: "#25D366" }}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-full bg-hueso py-3.5 font-sans text-[length:var(--fs-body-lg)] font-semibold text-bordo transition-colors active:bg-arena"
                 >
                   <IconWhatsApp size={20} />
                   Conversemos por WhatsApp
@@ -248,7 +257,7 @@ export function Navbar({
                 <a
                   href={`mailto:${SITE_EMAIL}`}
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-hueso/40 py-3.5 font-sans text-[length:var(--fs-body-lg)] font-medium text-hueso"
+                  className="flex w-full items-center justify-center gap-2.5 rounded-full border border-hueso/40 py-3.5 font-sans text-[length:var(--fs-body-lg)] font-medium text-hueso transition-colors active:bg-hueso/10"
                 >
                   <Mail size={18} strokeWidth={1.5} />
                   Escribime por email
@@ -260,17 +269,17 @@ export function Navbar({
               </div>
 
               {/* Presencia social en el menú mobile, al final, tras divisoria dorada. */}
-              <div className="mt-5 flex flex-col gap-1 border-t border-dorado/30 pt-5">
+              <div className="mt-5 flex items-center justify-center gap-8 border-t border-dorado/30 pt-4">
                 <a
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram de Marian Sánchez"
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-3 font-sans text-[length:var(--fs-caption)] text-hueso/80 transition-colors hover:text-hueso"
+                  className="flex min-h-11 items-center gap-2.5 font-sans text-[length:var(--fs-caption)] text-hueso/80 transition-colors hover:text-hueso"
                 >
                   <Instagram size={18} strokeWidth={1.5} className="shrink-0" />
-                  Instagram @mariansanchezs
+                  Instagram
                 </a>
                 <a
                   href={linkedinUrl}
@@ -278,10 +287,10 @@ export function Navbar({
                   rel="noopener noreferrer"
                   aria-label="LinkedIn de Marian Sánchez"
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-3 font-sans text-[length:var(--fs-caption)] text-hueso/80 transition-colors hover:text-hueso"
+                  className="flex min-h-11 items-center gap-2.5 font-sans text-[length:var(--fs-caption)] text-hueso/80 transition-colors hover:text-hueso"
                 >
                   <Linkedin size={18} strokeWidth={1.5} className="shrink-0" />
-                  LinkedIn Marian Sánchez
+                  LinkedIn
                 </a>
               </div>
             </motion.div>

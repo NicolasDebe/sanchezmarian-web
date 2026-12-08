@@ -227,7 +227,7 @@ export function ContactForm() {
           href={WA_HREF}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-sans font-medium text-gris-tx/60 hover:text-marino transition-colors"
+          className="inline-flex min-h-10 items-center gap-1.5 font-sans font-medium text-gris-tx/60 hover:text-marino transition-colors"
           style={{ fontSize: "var(--fs-eyebrow)" }}
         >
           <IconWA />

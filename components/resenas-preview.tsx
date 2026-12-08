@@ -269,7 +269,7 @@ export function ResenasPreview({
                     onClick={() => irA(i, i > index ? 1 : -1)}
                     aria-label={`Ver la reseña ${i + 1} de ${total}`}
                     aria-current={i === index}
-                    className="group grid h-7 w-7 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
+                    className="group -mx-2 grid h-11 w-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
                   >
                     <span
                       aria-hidden

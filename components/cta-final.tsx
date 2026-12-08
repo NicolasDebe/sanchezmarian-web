@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import toast from "react-hot-toast"
-import { Mail, MapPin, ArrowRight, Loader, MessageCircle, FileText } from "lucide-react"
+import { Mail, MapPin, ArrowRight, Loader, MessageCircle, FileText, AlertCircle } from "lucide-react"
 import { Instagram, Linkedin } from "@/components/ui/social-icons"
 import { fadeUp, fadeUpStagger, revealCard, viewportOnce, springSnappy, tapScale } from "@/lib/animations"
 import { fallbacksFor } from "@/lib/home-schema"
@@ -17,9 +17,52 @@ const FORMSPREE_ID = process.env.NEXT_PUBLIC_FORMSPREE_ID ?? "YOUR_FORM_ID"
 const INPUT_CLASS =
   "w-full rounded-lg px-4 py-3.5 font-sans text-base text-hueso placeholder:text-hueso/40 focus:outline-none transition-colors"
 
+// Borde en propiedades separadas: mezclar `border` con `borderColor` (foco y
+// error) hacía que React avisara de estilos pisados en cada re-render.
 const INPUT_STYLE = {
   background: "rgba(254,252,239,0.06)",
-  border: "1px solid rgba(254,252,239,0.18)",
+  borderWidth: 1,
+  borderStyle: "solid",
+  borderColor: "rgba(254,252,239,0.18)",
+}
+
+const INPUT_ERROR_STYLE = {
+  borderColor: "rgba(255,201,212,0.95)",
+}
+
+type Field = "nombre" | "email" | "mensaje"
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+/** Avisos propios (antes salía el globo genérico del navegador). */
+function validate(form: Record<Field, string>): Partial<Record<Field, string>> {
+  const errors: Partial<Record<Field, string>> = {}
+  if (!form.nombre.trim()) errors.nombre = "Contame tu nombre."
+  if (!form.email.trim()) errors.email = "Necesito tu email para responderte."
+  else if (!EMAIL_RE.test(form.email.trim())) errors.email = "Revisá el email: parece incompleto."
+  if (!form.mensaje.trim()) errors.mensaje = "Escribime unas líneas sobre lo que necesitás."
+  return errors
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {message && (
+        <motion.p
+          id={id}
+          role="alert"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, transition: { duration: 0.12 } }}
+          transition={{ duration: 0.2 }}
+          className="flex items-center gap-1.5 font-sans text-[#FFC9D4]"
+          style={{ fontSize: "var(--fs-caption)" }}
+        >
+          <AlertCircle size={14} strokeWidth={2} aria-hidden className="shrink-0" />
+          {message}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  )
 }
 
 const INPUT_FOCUS_STYLE = {
@@ -82,9 +125,25 @@ export function CtaFinal({
   const [submitting, setSubmitting] = useState(false)
   const [form, setForm] = useState({ nombre: "", email: "", mensaje: "" })
   const [focused, setFocused] = useState<string | null>(null)
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
+  const formRef = useRef<HTMLFormElement>(null)
+
+  // Al corregir un campo marcado, el aviso se actualiza mientras se escribe.
+  const update = (name: Field, value: string) => {
+    const next = { ...form, [name]: value }
+    setForm(next)
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: validate(next)[name] }))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const found = validate(form)
+    setErrors(found)
+    const firstInvalid = (["nombre", "email", "mensaje"] as Field[]).find((f) => found[f])
+    if (firstInvalid) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus()
+      return
+    }
     setSubmitting(true)
     setError(false)
     try {
@@ -108,9 +167,14 @@ export function CtaFinal({
     }
   }
 
-  const fieldStyle = (name: string) => ({
+  const fieldStyle = (name: Field) => ({
     ...INPUT_STYLE,
     ...(focused === name ? INPUT_FOCUS_STYLE : {}),
+    ...(errors[name] ? INPUT_ERROR_STYLE : {}),
+  })
+  const a11y = (name: Field) => ({
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `cf-${name}-error` : undefined,
   })
 
   return (
@@ -249,7 +313,7 @@ export function CtaFinal({
                 </p>
               </motion.div>
             ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5" aria-busy={submitting}>
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5" aria-busy={submitting}>
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="cf-nombre"
@@ -265,13 +329,15 @@ export function CtaFinal({
                   autoComplete="name"
                   required
                   value={form.nombre}
-                  onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+                  onChange={(e) => update("nombre", e.target.value)}
                   onFocus={() => setFocused("nombre")}
                   onBlur={() => setFocused(null)}
                   placeholder="Tu nombre"
                   className={INPUT_CLASS}
                   style={fieldStyle("nombre")}
+                  {...a11y("nombre")}
                 />
+                <FieldError id="cf-nombre-error" message={errors.nombre} />
               </div>
 
               <div className="flex flex-col gap-2">
@@ -290,13 +356,15 @@ export function CtaFinal({
                   autoComplete="email"
                   required
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  onChange={(e) => update("email", e.target.value)}
                   onFocus={() => setFocused("email")}
                   onBlur={() => setFocused(null)}
                   placeholder="tu@email.com"
                   className={INPUT_CLASS}
                   style={fieldStyle("email")}
+                  {...a11y("email")}
                 />
+                <FieldError id="cf-email-error" message={errors.email} />
               </div>
 
               <div className="flex flex-col gap-2">
@@ -313,13 +381,15 @@ export function CtaFinal({
                   required
                   rows={4}
                   value={form.mensaje}
-                  onChange={(e) => setForm({ ...form, mensaje: e.target.value })}
+                  onChange={(e) => update("mensaje", e.target.value)}
                   onFocus={() => setFocused("mensaje")}
                   onBlur={() => setFocused(null)}
                   placeholder="Contame en qué puedo ayudarte..."
                   className={`${INPUT_CLASS} resize-none`}
                   style={fieldStyle("mensaje")}
+                  {...a11y("mensaje")}
                 />
+                <FieldError id="cf-mensaje-error" message={errors.mensaje} />
               </div>
 
               <motion.button

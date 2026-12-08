@@ -24,8 +24,12 @@ export default async function CasosDeExitoPage() {
   return (
     <>
       <ScrollProgress />
-      <CasosClient content={content} clientsData={clientsData} scales={scales} />
-      <NewsletterSection />
+      <CasosClient
+        content={content}
+        clientsData={clientsData}
+        scales={scales}
+        newsletter={<NewsletterSection />}
+      />
     </>
   )
 }
