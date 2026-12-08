@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { motion } from "motion/react"
+import { motion, type Variants } from "motion/react"
 import { ArrowRight } from "lucide-react"
 import {
   fadeUp, fadeUpStagger, revealCard, springSnappy, tapScale, viewportOnce,
@@ -169,6 +169,23 @@ interface CampanaCardProps {
   href: string
   featuredImage: FeaturedImage | null
   priority?: boolean
+  /** Retraso de entrada (s): escalona las tarjetas de una misma fila. */
+  delay?: number
+}
+
+/**
+ * Entrada de cada tarjeta, independiente de la grilla. Antes heredaban la
+ * animación del contenedor, que se dispara una sola vez: las que llegaban
+ * después con «Ver más» quedaban transparentes para siempre.
+ */
+const CARD_REVEAL: Variants = {
+  hidden: { opacity: 0, y: 24, scale: 0.98 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1], delay },
+  }),
 }
 
 // Placeholder mostrado cuando la campaña aún no tiene fotos cargadas:
@@ -204,7 +221,7 @@ function ImagePlaceholder() {
 
 function CampanaCard({
   marca, titulo, estado, fecha, descripcion, href,
-  featuredImage, priority = false,
+  featuredImage, priority = false, delay = 0,
 }: CampanaCardProps) {
   const [hov, setHov] = useState(false)
 
@@ -214,7 +231,14 @@ function CampanaCard({
   const showBadge = estado !== "active"
 
   return (
-    <motion.div variants={revealCard} className="h-full">
+    <motion.div
+      variants={CARD_REVEAL}
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewportOnce}
+      className="h-full"
+    >
       <Link
         href={href}
         aria-label={`Leer comunicado completo: ${titulo}`}
@@ -490,14 +514,10 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
             No hay campañas de este cliente.
           </p>
         ) : (
-        <motion.div
+        <div
           // key por cliente: al cambiar de chip la lista se remonta y las cards
           // vuelven a entrar escalonadas, en vez de reordenarse sin transición.
           key={activeClient ?? "todas"}
-          variants={fadeUpStagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
         >
           {visibles.slice(0, limit).map((c, i) => {
@@ -518,10 +538,12 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
                 href={`/campanas/${c.slug}`}
                 featuredImage={featuredImage}
                 priority={i === 0}
+                // Escalonado por columna (fila de 3 en escritorio).
+                delay={(i % 3) * 0.08}
               />
             )
           })}
-        </motion.div>
+        </div>
         )}
 
         {/* Paginación: antes se listaban todas (37 tarjetas, ~17.000 px de
