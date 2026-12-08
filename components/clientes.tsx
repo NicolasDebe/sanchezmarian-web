@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useState, useEffect } from "react"
+import { useRef } from "react"
 import Image from "next/image"
-import { motion, useInView, AnimatePresence } from "motion/react"
+import { motion, useInView } from "motion/react"
 import { fallbacksFor } from "@/lib/home-schema"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 
@@ -23,68 +23,6 @@ const LOGOS = [
   { src: "/images/logos/logo-noche-chefs.webp",      alt: "La Noche de los Chefs" },
 ]
 
-function RotatingCard({ initialIndex, delay }: { initialIndex: number; delay: number }) {
-  const [currentIndex, setCurrentIndex] = useState(initialIndex)
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval>
-    const timeout = setTimeout(() => {
-      interval = setInterval(() => {
-        setCurrentIndex((prev) => (prev + 1) % LOGOS.length)
-      }, 3000)
-    }, delay)
-    return () => {
-      clearTimeout(timeout)
-      clearInterval(interval)
-    }
-  }, [delay])
-
-  const logo = LOGOS[currentIndex]
-
-  return (
-    <div
-      className="w-[260px] h-[160px] lg:w-[320px] lg:h-[200px]"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#FFFFFF",
-        border: "1px solid rgba(102,0,31,0.1)",
-        borderRadius: 12,
-        padding: "48px 56px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-        flexShrink: 0,
-        overflow: "hidden",
-      }}
-    >
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={logo.src}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.4 } }}
-          transition={{ duration: 0.5, ease: EASE }}
-          style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
-        >
-          <Image
-            src={logo.src}
-            alt={logo.alt}
-            width={220}
-            height={130}
-            style={{
-              maxWidth: 220,
-              maxHeight: 130,
-              width: "auto",
-              height: "auto",
-              objectFit: "contain",
-            }}
-          />
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  )
-}
-
 export function Clientes({
   content,
   scales,
@@ -99,7 +37,7 @@ export function Clientes({
   return (
     <section
       ref={ref}
-      className="overflow-hidden"
+      className="overflow-hidden px-6 lg:px-12"
       style={{
         background: "#FFFFFF",
         paddingTop: "clamp(60px, 6vw, 80px)",
@@ -113,7 +51,7 @@ export function Clientes({
         initial={{ opacity: 0, y: 16 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.65, ease: EASE }}
-        className="text-center px-6 mb-12"
+        className="text-center mb-10 lg:mb-12"
       >
         <p
           className="font-mono uppercase mb-3"
@@ -150,17 +88,36 @@ export function Clientes({
         </p>
       </motion.div>
 
-      {/* Cards */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, ease: EASE, delay: 0.35 }}
-        className="flex items-center justify-center flex-wrap gap-5 px-6"
+      {/* Muro de logos: los 12 a la vista (antes rotaban de a 3 y había que
+          esperar para ver quiénes eran). Grilla con filetes finos, celdas
+          blancas del mismo alto y logos contenidos en una caja común. */}
+      <motion.ul
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.04, delayChildren: 0.25 } } }}
+        className="mx-auto grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-dorado/30 bg-dorado/25 sm:grid-cols-3 lg:grid-cols-4"
+        aria-label="Marcas acompañadas"
       >
-        <RotatingCard initialIndex={0} delay={0} />
-        <RotatingCard initialIndex={4} delay={1000} />
-        <RotatingCard initialIndex={8} delay={2000} />
-      </motion.div>
+        {LOGOS.map((logo) => (
+          <motion.li
+            key={logo.src}
+            variants={{
+              hidden: { opacity: 0, y: 10 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+            }}
+            className="group flex h-[108px] items-center justify-center bg-white px-6 sm:h-[128px] lg:h-[150px] lg:px-10"
+          >
+            <Image
+              src={logo.src}
+              alt={logo.alt}
+              width={200}
+              height={110}
+              sizes="(min-width: 1024px) 200px, 140px"
+              className="h-auto max-h-[64px] w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:max-h-[76px] lg:max-h-[92px]"
+            />
+          </motion.li>
+        ))}
+      </motion.ul>
     </section>
   )
 }

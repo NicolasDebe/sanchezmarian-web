@@ -3,6 +3,7 @@
 import { motion } from "motion/react"
 import Link from "next/link"
 import Image from "next/image"
+import { ArrowRight } from "lucide-react"
 import {
   fadeUp, fadeLeft,
   fadeUpStagger, viewportOnce,
@@ -250,10 +251,13 @@ function CierreSection({ c, scales }: { c: Record<string, string>; scales?: Fiel
           />
           <Link
             href="/#contacto"
-            className="inline-flex items-center gap-2 bg-bordo text-hueso font-sans font-semibold px-8 py-4 rounded-full hover:bg-bordo/90 active:scale-[0.98] transition-all"
+            className="group inline-flex items-center gap-2 bg-bordo text-hueso font-sans font-semibold px-8 py-4 rounded-full hover:bg-bordo-claro active:scale-[0.98] transition-all"
             {...fsStyle(scales?.["cierre.button_text"], { fontSize: "var(--fs-body)" }, "cierre.button_text")}
           >
-            {c.button_text}
+            {/* La flecha escrita a mano en el texto («Conversemos →») se
+                reemplaza por el mismo ícono que usan el resto de los botones. */}
+            {c.button_text.replace(/\s*(→|->)\s*$/, "")}
+            <ArrowRight size={16} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </motion.div>
       </div>

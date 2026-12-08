@@ -2,18 +2,18 @@ import type { Variants } from "motion/react"
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
+// Entradas sobrias: solo opacidad + desplazamiento corto. Sin giros (rotate):
+// el texto que entra torcido se ve efectista, no editorial.
 export const fadeUp: Variants = {
   hidden: {
     opacity: 0,
-    y: 28,
-    rotate: -1.5,
+    y: 20,
   },
   visible: {
     opacity: 1,
     y: 0,
-    rotate: 0,
     transition: {
-      duration: 0.55,
+      duration: 0.6,
       ease: EASE,
     },
   },
@@ -31,39 +31,35 @@ export const fadeUpStagger: Variants = {
 }
 
 export const fadeLeft: Variants = {
-  hidden: { opacity: 0, x: -32, rotate: 1 },
+  hidden: { opacity: 0, x: -24 },
   visible: {
     opacity: 1,
     x: 0,
-    rotate: 0,
-    transition: { duration: 0.55, ease: EASE },
+    transition: { duration: 0.6, ease: EASE },
   },
 }
 
 export const fadeRight: Variants = {
-  hidden: { opacity: 0, x: 32, rotate: -1 },
+  hidden: { opacity: 0, x: 24 },
   visible: {
     opacity: 1,
     x: 0,
-    rotate: 0,
-    transition: { duration: 0.55, ease: EASE },
+    transition: { duration: 0.6, ease: EASE },
   },
 }
 
 export const revealCard: Variants = {
   hidden: {
     opacity: 0,
-    y: 40,
-    rotate: -2,
-    scale: 0.97,
+    y: 32,
+    scale: 0.98,
   },
   visible: {
     opacity: 1,
     y: 0,
-    rotate: 0,
     scale: 1,
     transition: {
-      duration: 0.6,
+      duration: 0.7,
       ease: EASE,
     },
   },

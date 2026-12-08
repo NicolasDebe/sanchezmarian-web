@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react"
 import toast from "react-hot-toast"
 import { Mail, MapPin, ArrowRight, Loader, MessageCircle, FileText } from "lucide-react"
 import { Instagram, Linkedin } from "@/components/ui/social-icons"
-import { fadeLeft, fadeUp, fadeUpStagger, revealCard, viewportOnce, springSnappy, tapScale } from "@/lib/animations"
+import { fadeUp, fadeUpStagger, revealCard, viewportOnce, springSnappy, tapScale } from "@/lib/animations"
 import { fallbacksFor } from "@/lib/home-schema"
 import { RichText } from "@/components/ui/RichText"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
@@ -116,155 +116,108 @@ export function CtaFinal({
   return (
     <section
       id="contacto"
-      className="relative py-24 lg:py-32"
+      className="relative py-20 lg:py-28"
       style={{
         background: "radial-gradient(ellipse at 25% 40%, rgba(140,26,53,0.35) 0%, transparent 65%), var(--color-bordo)",
       }}
     >
-<div className="max-w-7xl mx-auto px-6 lg:px-12">
+<div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-14 px-6 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:px-12">
 
-        {/* ── TÍTULO ÚNICO DE LA SECCIÓN ── */}
+        {/* ── IZQUIERDA — título, texto y canales ──
+            Un solo bloque de datos: antes había tres tarjetas arriba y debajo
+            se repetían el email y las redes. */}
         <motion.div
           variants={fadeUpStagger}
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="mx-auto mb-14 flex max-w-[620px] flex-col items-center gap-6 text-center lg:mb-16"
+          className="flex flex-col"
         >
           <motion.h2
             variants={fadeUp}
-            className="font-playfair font-bold text-hueso text-[calc(2.5rem*var(--text-scale))] sm:text-[calc(3rem*var(--text-scale))] lg:text-[calc(3.25rem*var(--text-scale))] leading-[1.05]"
+            className="font-playfair font-bold text-hueso text-[calc(2.5rem*var(--text-scale))] sm:text-[calc(3rem*var(--text-scale))] lg:text-[calc(3.5rem*var(--text-scale))] leading-[1.02] tracking-[-0.01em]"
             {...fsStyle(scales?.["cta_final.heading"], undefined, "cta_final.heading")}
           >
             {c.heading}
           </motion.h2>
 
-          <motion.div variants={fadeUp} className="w-10 h-px bg-dorado" />
+          <motion.div variants={fadeUp} className="my-6 h-px w-10 bg-dorado" />
 
-          <motion.div variants={fadeUp} className="font-sans text-hueso/75 leading-[1.7]" style={{ fontSize: "var(--fs-body-lg)" }}>
+          <motion.div variants={fadeUp} className="max-w-[460px] font-sans text-hueso/80 leading-[1.7]" style={{ fontSize: "var(--fs-body-lg)" }}>
             {/* fontSize propio: los <p> del HTML sanitizado no lo traen y
                 heredarían un valor ya resuelto (ver nota en bio.tsx). */}
             <RichText html={c.description} className="rich-inline" style={{ fontSize: "var(--fs-body-lg)" }} scale={scales?.["cta_final.description"]} fkey="cta_final.description" />
           </motion.div>
-        </motion.div>
 
-        {/* ── ACCESOS RÁPIDOS — 3 vías de contacto sobre el formulario ── */}
-        <motion.div
-          variants={fadeUpStagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="mb-16 lg:mb-20"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
+          {/* Canales: filas enlazadas, editables desde home.contact. La fila
+              «Formulario» solo tiene sentido en celular, donde el formulario
+              queda debajo; en escritorio está al lado y se oculta. */}
+          <motion.ul variants={fadeUp} className="mt-10 border-t border-hueso/15">
             {cards.map((card) => (
-              <motion.a
-                key={card.key}
-                href={card.href}
-                variants={fadeUp}
-                whileHover={{ y: -3, boxShadow: "0 8px 32px rgba(102,0,31,0.12)" }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-                {...(card.external
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-                className="group flex flex-col items-start gap-3 rounded-2xl border border-[rgba(102,0,31,0.15)] bg-hueso p-8 transition-colors duration-[250ms] hover:border-[rgba(102,0,31,0.4)]"
-                style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}
-              >
-                <card.Icon size={32} strokeWidth={1.5} className="text-bordo" />
-                <span
-                  className="font-mono uppercase text-bordo/60"
-                  {...fsStyle(scales?.[`contact.${card.key}_label`], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em" }, `contact.${card.key}_label`)}
+              <li key={card.key} className={card.key === "form" ? "lg:hidden" : undefined}>
+                <a
+                  href={card.href}
+                  {...(card.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group flex items-center gap-4 border-b border-hueso/15 py-5 transition-colors duration-300 hover:border-hueso/35 sm:gap-5"
                 >
-                  {card.label}
-                </span>
-                <span
-                  className="font-playfair text-negro-bordo"
-                  {...fsStyle(scales?.[`contact.${card.key}_value`], { fontSize: "var(--fs-lead)" }, `contact.${card.key}_value`)}
-                >
-                  {card.value}
-                </span>
-                <span
-                  className="mt-1 inline-flex items-center gap-1 font-sans font-semibold text-bordo"
-                  {...fsStyle(scales?.[`contact.${card.key}_cta`], { fontSize: "var(--fs-eyebrow)" }, `contact.${card.key}_cta`)}
-                >
-                  {card.cta}
-                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
-                    →
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-hueso/20 bg-hueso/[0.06] text-hueso transition-colors duration-300 group-hover:border-hueso group-hover:bg-hueso group-hover:text-bordo">
+                    <card.Icon size={18} strokeWidth={1.5} />
                   </span>
-                </span>
-              </motion.a>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="font-mono uppercase text-hueso/60"
+                      {...fsStyle(scales?.[`contact.${card.key}_label`], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.16em" }, `contact.${card.key}_label`)}
+                    >
+                      {card.label}
+                    </span>
+                    <span
+                      className="break-words font-playfair text-hueso"
+                      {...fsStyle(scales?.[`contact.${card.key}_value`], { fontSize: "calc(clamp(1.0625rem, 4.4vw, 1.25rem) * var(--text-scale))", lineHeight: "var(--lh-snug)" }, `contact.${card.key}_value`)}
+                    >
+                      {card.value}
+                    </span>
+                  </span>
+                  <span
+                    className="hidden shrink-0 items-center gap-1.5 font-sans font-semibold text-hueso/75 transition-colors duration-300 group-hover:text-hueso sm:inline-flex"
+                    {...fsStyle(scales?.[`contact.${card.key}_cta`], { fontSize: "var(--fs-caption)" }, `contact.${card.key}_cta`)}
+                  >
+                    {card.cta}
+                    <ArrowRight size={14} strokeWidth={2} className="transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                  <ArrowRight aria-hidden size={18} strokeWidth={1.5} className="shrink-0 text-hueso/60 sm:hidden" />
+                </a>
+              </li>
             ))}
-          </div>
-        </motion.div>
+          </motion.ul>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start relative">
-
-        {/* ── IZQUIERDA — texto ── */}
-        <motion.div
-          variants={fadeLeft}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="flex flex-col gap-7"
-        >
-          <motion.div
-            variants={fadeUpStagger}
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewportOnce}
-            className="flex flex-col gap-7"
-          >
-            <motion.div variants={fadeUp} className="flex flex-col gap-3 pt-1">
-              <div className="flex items-center gap-3">
-                <Mail size={16} strokeWidth={1.5} className="text-dorado shrink-0" />
-                <span className="font-sans text-hueso/90" {...fsStyle(scales?.["cta_final.email"], { fontSize: "var(--fs-caption)" }, "cta_final.email")}>{c.email}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin size={16} strokeWidth={1.5} className="text-dorado shrink-0" />
-                <span className="font-sans text-hueso/75" {...fsStyle(scales?.["cta_final.location"], { fontSize: "var(--fs-caption)" }, "cta_final.location")}>{c.location}</span>
-              </div>
-            </motion.div>
-
-            {/* También en redes — presencia social con la identidad del CTA. */}
-            <motion.div variants={fadeUp} className="mt-8 flex flex-col gap-3">
-              <p className="font-mono uppercase tracking-[0.18em] text-hueso/50" style={{ fontSize: "var(--fs-eyebrow)" }}>
-                También en redes
-              </p>
-              <div className="flex flex-col gap-3">
-                <a
-                  href={instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram de Marian Sánchez"
-                  className="group inline-flex min-h-11 w-fit items-center gap-2.5"
-                >
-                  <Instagram size={16} strokeWidth={1.5} className="shrink-0 text-hueso/75 transition-opacity duration-200 group-hover:opacity-100" />
-                  <span className="relative font-sans text-hueso/85 transition-colors duration-200 group-hover:text-hueso" style={{ fontSize: "var(--fs-caption)" }}>
-                    @mariansanchezs
-                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-hueso/70 transition-transform duration-300 group-hover:scale-x-100" />
-                  </span>
-                  <span aria-hidden="true" className="font-sans text-hueso/40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-hueso">
-                    →
-                  </span>
-                </a>
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn de Marian Sánchez"
-                  className="group inline-flex min-h-11 w-fit items-center gap-2.5"
-                >
-                  <Linkedin size={16} strokeWidth={1.5} className="shrink-0 text-hueso/75 transition-opacity duration-200 group-hover:opacity-100" />
-                  <span className="relative font-sans text-hueso/85 transition-colors duration-200 group-hover:text-hueso" style={{ fontSize: "var(--fs-caption)" }}>
-                    Marian Sánchez
-                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-hueso/70 transition-transform duration-300 group-hover:scale-x-100" />
-                  </span>
-                  <span aria-hidden="true" className="font-sans text-hueso/40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-hueso">
-                    →
-                  </span>
-                </a>
-              </div>
-            </motion.div>
+          {/* Ubicación + redes, en una línea discreta bajo los canales. */}
+          <motion.div variants={fadeUp} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <span className="inline-flex basis-full items-center gap-2 font-sans text-hueso/75 sm:basis-auto">
+              <MapPin size={15} strokeWidth={1.5} className="shrink-0 text-dorado" />
+              <span {...fsStyle(scales?.["cta_final.location"], { fontSize: "var(--fs-caption)" }, "cta_final.location")}>{c.location}</span>
+            </span>
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de Marian Sánchez"
+              className="group inline-flex min-h-11 items-center gap-2 font-sans text-hueso/75 transition-colors hover:text-hueso"
+              style={{ fontSize: "var(--fs-caption)" }}
+            >
+              <Instagram size={15} strokeWidth={1.5} className="shrink-0" />
+              <span className="underline decoration-hueso/0 underline-offset-4 transition-colors group-hover:decoration-hueso/60">@mariansanchezs</span>
+            </a>
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn de Marian Sánchez"
+              className="group inline-flex min-h-11 items-center gap-2 font-sans text-hueso/75 transition-colors hover:text-hueso"
+              style={{ fontSize: "var(--fs-caption)" }}
+            >
+              <Linkedin size={15} strokeWidth={1.5} className="shrink-0" />
+              <span className="underline decoration-hueso/0 underline-offset-4 transition-colors group-hover:decoration-hueso/60">Marian Sánchez</span>
+            </a>
           </motion.div>
         </motion.div>
 
@@ -417,7 +370,6 @@ export function CtaFinal({
           </div>
         </motion.div>
 
-        </div>
       </div>
     </section>
   )

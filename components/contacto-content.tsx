@@ -125,7 +125,7 @@ export function ContactoContent({
       <ContactoHero c={hero} scales={scales} />
 
       {/* ── Contacto principal ── */}
-      <section className="bg-white py-20 lg:py-28">
+      <section className="bg-hueso-oscuro py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-16 lg:gap-20 items-start">
 
           {/* Izquierda — info */}
@@ -245,12 +245,13 @@ export function ContactoContent({
             viewport={viewportOnce}
             className="mb-12"
           >
-            <motion.p variants={fadeUp} className="font-mono uppercase tracking-[0.22em] text-terracota mb-5" {...fsStyle(scales?.["faq.eyebrow"], { fontSize: "var(--fs-eyebrow)" }, "faq.eyebrow")}>
+            <motion.p variants={fadeUp} className="font-mono uppercase tracking-[0.22em] text-dorado mb-5" {...fsStyle(scales?.["faq.eyebrow"], { fontSize: "var(--fs-eyebrow)" }, "faq.eyebrow")}>
               {faq.eyebrow}
             </motion.p>
-            <motion.h2 variants={fadeUp} className="font-playfair font-bold text-white text-[calc(2rem*var(--text-scale))] sm:text-[calc(2.5rem*var(--text-scale))] leading-[1.1]" {...fsStyle(scales?.["faq.title_pre"], undefined, "faq.title_pre")}>
+            <motion.h2 variants={fadeUp} className="font-playfair font-bold text-hueso text-[calc(2rem*var(--text-scale))] sm:text-[calc(2.5rem*var(--text-scale))] leading-[1.1]" {...fsStyle(scales?.["faq.title_pre"], undefined, "faq.title_pre")}>
               {faq.title_pre}<br />
-              <em className="italic text-terracota">{faq.title_accent}</em>
+              {/* Dorado y no terracota: el bordó claro sobre bordó oscuro no se leía. */}
+              <em className="italic text-dorado">{faq.title_accent}</em>
             </motion.h2>
           </motion.div>
 
@@ -265,14 +266,14 @@ export function ContactoContent({
               <motion.div
                 key={item.n}
                 variants={revealCard}
-                className="bg-white/5 border border-white/10 rounded-2xl p-7 flex flex-col gap-3"
+                className="bg-hueso/[0.04] border border-hueso/10 rounded-2xl p-7 flex flex-col gap-3"
               >
-                <h3 className="font-playfair font-bold text-white leading-snug" {...fsStyle(scales?.[`faq.q${item.n}`], { fontSize: "var(--fs-body-lg)" }, `faq.q${item.n}`)}>
+                <h3 className="font-playfair font-bold text-hueso leading-snug" {...fsStyle(scales?.[`faq.q${item.n}`], { fontSize: "var(--fs-body-lg)" }, `faq.q${item.n}`)}>
                   {item.q}
                 </h3>
                 <RichText
                   html={item.a}
-                  className="rich-inline font-sans text-white/55 leading-relaxed"
+                  className="rich-inline font-sans text-hueso/70 leading-relaxed"
                   style={{ fontSize: "var(--fs-caption)" }}
                   scale={scales?.[`faq.a${item.n}`]}
                   fkey={`faq.a${item.n}`}

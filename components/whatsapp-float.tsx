@@ -10,11 +10,16 @@ import { WHATSAPP_HREF } from "@/lib/constants"
  * app/(site)/layout.tsx, que ya excluye /admin y /gracias).
  *
  * - Aparece 1.5s después de cargar (fade + slide-up desde y=20).
- * - Pulso sutil (scale 1→1.08→1 cada 3s) que se pausa al hacer hover.
+ * - Pulso muy sutil (scale 1→1.04→1 cada 4s) que se pausa al hacer hover.
+ * - Anillo hueso fino: sin él, el botón bordó desaparecía sobre las secciones
+ *   bordó (cierre «Conversemos», footer, hero de casos).
  * - Tooltip "Hablar por WhatsApp" solo en desktop.
  * - En mobile se eleva cuando la <MobileCtaBar> (barra inferior de /servicios y
  *   /campanas, visible tras el 50% de scroll) está activa, para no superponerse.
  */
+/** Anillo hueso: separa el botón de cualquier fondo, claro u oscuro. */
+const RING = "0 0 0 2px rgba(254,252,239,0.9)"
+
 export function WhatsAppFloat() {
   const reduced = useReducedMotion()
   const [mounted, setMounted] = useState(false)
@@ -67,27 +72,27 @@ export function WhatsAppFloat() {
           animate={{
             opacity: 1,
             y: 0,
-            scale: pulsing ? [1, 1.08, 1] : 1,
+            scale: pulsing ? [1, 1.04, 1] : 1,
           }}
           exit={{ opacity: 0, y: reduced ? 0 : 20 }}
           transition={{
             opacity: { duration: 0.4, ease: "easeOut" },
             y: { duration: 0.4, ease: "easeOut" },
             scale: pulsing
-              ? { duration: 3, ease: "easeInOut", repeat: Infinity }
+              ? { duration: 4, ease: "easeInOut", repeat: Infinity, repeatDelay: 2 }
               : { duration: 0.2, ease: "easeOut" },
           }}
           whileHover={
             reduced
               ? undefined
-              : { scale: 1.05, boxShadow: "0 6px 24px rgba(102,0,31,0.35)" }
+              : { scale: 1.05, boxShadow: `${RING}, 0 10px 28px rgba(26,0,8,0.38)` }
           }
           className="fixed z-50 right-5 bottom-5 md:right-6 md:bottom-6 flex h-[52px] w-[52px] items-center justify-center rounded-full text-hueso md:h-14 md:w-14 transition-[bottom] duration-300"
           style={{
             // Sobrescribe el bottom de Tailwind solo al elevarse por la barra mobile.
             bottom: liftForBar ? "calc(20px + 72px)" : undefined,
             background: "var(--color-bordo)",
-            boxShadow: "0 4px 16px rgba(102,0,31,0.25)",
+            boxShadow: `${RING}, 0 6px 20px rgba(26,0,8,0.28)`,
           }}
         >
           <IconWhatsApp size={24} />

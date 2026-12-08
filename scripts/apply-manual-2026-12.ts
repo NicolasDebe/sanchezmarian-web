@@ -135,6 +135,8 @@ const OBSOLETE = [
   "home/cta_final/eyebrow",
   "home/cta_final/title_pre",
   "home/cta_final/title_accent",
+  // El cierre muestra el email una sola vez (fila de canales, contact.email_value).
+  "home/cta_final/email",
 ]
 
 // ─── Base ─────────────────────────────────────────────────────────────────────

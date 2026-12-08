@@ -11,6 +11,22 @@ function withGoldPlus(raw: string) {
   )
 }
 
+/**
+ * Separa el número de su unidad: "+660 coberturas" → ["+660", "coberturas"].
+ * La unidad va más chica e itálica al lado del número (jerarquía clásica de
+ * cifra + unidad) y así el destacado entra en una línea. Si no hay unidad
+ * ("1 + 4") o no empieza con cifra, devuelve el texto entero.
+ */
+function splitUnit(raw: string): [string, string] {
+  const m = raw.trim().match(/^([+\-−]?\s*[\d.,]+(?:\s*[+x×]\s*[\d.,]+)*\s*%?)\s+(\p{L}.*)$/u)
+  return m ? [m[1], m[2]] : [raw, ""]
+}
+
+// Tamaños base del destacado (sin la escala: la suma el propio <p>, que es el
+// que se ajusta por campo desde /admin).
+const NUMBER_SIZE = "clamp(2.25rem, 3.6vw, 3.25rem)"
+const PHRASE_SIZE = "clamp(1.3rem, 1.9vw, 1.7rem)"
+
 function StatItem({
   value,
   label,
@@ -45,26 +61,42 @@ function StatItem({
     return () => io.disconnect()
   }, [])
 
+  // Un destacado sin dígitos ("Acompañamiento a medida") es una frase: va un
+  // escalón más chico para que ocupe el mismo alto que los números.
+  const isPhrase = !/\d/.test(value)
+  const [figure, unit] = splitUnit(value)
+
   return (
     <div
       ref={ref}
-      className="flex flex-col items-center text-center px-3 py-4 sm:px-6"
+      className="flex h-full flex-col items-center text-center px-2 py-7 sm:px-6 lg:py-2"
       style={{
-        opacity: visible ? 1 : 0.35,
-        transform: visible ? "translateY(0)" : "translateY(14px)",
-        transition: `opacity 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.6s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(12px)",
+        transition: `opacity 0.7s cubic-bezier(0.22,1,0.36,1) ${delay}s, transform 0.7s cubic-bezier(0.22,1,0.36,1) ${delay}s`,
       }}
     >
-      {/* El destacado ahora puede ser una frase ("Acompañamiento a medida"):
-          tamaño contenido para que entre en cuatro columnas sin desbordar. */}
+      {/* Caja de alto mínimo común (medida en el tamaño del número) con el
+          destacado apoyado abajo: los detalles de las cuatro columnas quedan
+          alineados aunque uno sea frase o el número parta en dos líneas. */}
+      <div className="flex min-h-[2.2em] items-end justify-center lg:min-h-[1.3em]" style={{ fontSize: NUMBER_SIZE }}>
+        <p
+          className="font-playfair font-bold text-negro-bordo leading-[1.1] tabular-nums text-balance"
+          {...fsStyle(numberScale, { fontSize: `calc(${isPhrase ? PHRASE_SIZE : NUMBER_SIZE} * var(--text-scale))`, letterSpacing: "-0.01em" }, numberFkey)}
+        >
+          {withGoldPlus(figure)}
+          {/* Unidad: debajo de la cifra en celular/tablet (columnas angostas,
+              todas iguales); al lado en escritorio. */}
+          {unit ? (
+            <span className="mt-1 block font-normal italic text-bordo lg:ml-[0.3em] lg:mt-0 lg:inline" style={{ fontSize: "0.5em", letterSpacing: 0 }}>
+              {unit}
+            </span>
+          ) : null}
+        </p>
+      </div>
+      <span aria-hidden className="my-4 h-px w-6 bg-dorado/60" />
       <p
-        className="font-playfair font-bold text-negro-bordo leading-[1.15] tabular-nums text-balance"
-        {...fsStyle(numberScale, { fontSize: "calc(clamp(1.6rem, 2.4vw, 2rem) * var(--text-scale))" }, numberFkey)}
-      >
-        {withGoldPlus(value)}
-      </p>
-      <p
-        className="mt-3 max-w-[230px] font-sans leading-relaxed text-gris-bordo text-balance"
+        className="max-w-[220px] font-sans leading-relaxed text-gris-bordo text-balance"
         {...fsStyle(labelScale, { fontSize: "var(--fs-caption)" }, labelFkey)}
       >
         {label}
@@ -88,13 +120,22 @@ export function Stats({
   }))
 
   return (
-    <section className="bg-hueso py-16 lg:py-24">
+    <section className="bg-hueso py-12 lg:py-20">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Mobile: 2×2 con una cruz de filetes dorados entre celdas. Desktop: 4 columnas
+            separadas por filetes verticales. */}
+        <div className="grid grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
-            <div key={i} className="relative">
+            <div
+              key={i}
+              className={[
+                "relative",
+                i % 2 === 0 ? "border-r border-dorado/30 lg:border-r-0" : "",
+                i < 2 ? "border-b border-dorado/30 lg:border-b-0" : "",
+              ].join(" ")}
+            >
               {i < stats.length - 1 && (
-                <span className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-14 bg-dorado/30" />
+                <span className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-20 bg-dorado/30" />
               )}
               <StatItem
                 value={stat.value}

@@ -16,7 +16,7 @@ export function Enfoque({ content, scales }: { content?: Record<string, string>;
   const c = { ...fallbacksFor("enfoque"), ...content }
 
   return (
-    <section className="bg-hueso pb-24 lg:pb-32">
+    <section className="bg-hueso pb-20 lg:pb-28">
       <motion.div
         variants={fadeUpStagger}
         initial="hidden"

@@ -76,7 +76,10 @@ export function HomeServicios({
   const cta = (ctaLabel ?? "Ver servicios en detalle").trim()
 
   return (
-    <section id="servicios" className="bg-hueso pt-24 lg:pt-[140px] pb-20 lg:pb-[120px]">
+    // Mismo fondo que «Cómo trabajamos» y sin padding superior: en el home va
+    // pegada al método y se lee como su continuación (la vidriera no tiene
+    // encabezado propio). scroll-mt por el nav fijo al llegar por #servicios.
+    <section id="servicios" className="scroll-mt-24 bg-hueso-oscuro pb-20 lg:pb-28">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
 
         <motion.div
@@ -91,7 +94,7 @@ export function HomeServicios({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
             {cards.map((s) => (
               <motion.div key={s.anchor} variants={itemVariants}>
-                <Link href={`/servicios#${s.anchor}`} className="group block h-full">
+                <Link href={`/servicios#${s.anchor}`} className="group block h-full rounded-2xl transition-[transform,box-shadow] duration-300 ease-out md:hover:-translate-y-0.5 md:hover:shadow-[0_18px_40px_-24px_rgba(102,0,31,0.35)]">
                   <ServiceFeatureCard className="flex h-full flex-col">
                     <span aria-hidden className="mb-5 h-px w-8 bg-dorado" />
                     {s.eyebrow && (

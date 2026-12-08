@@ -114,9 +114,9 @@ export const HOME_SECTIONS: SectionDef[] = [
   },
   {
     section: "contact",
-    title: "Contacto — accesos rápidos (3 cards)",
+    title: "Contacto — canales",
     legend:
-      "Las tres tarjetas de canales que aparecen sobre el formulario del home. Solo el canal y el identificador, sin descripciones ni tiempos de respuesta.",
+      "Las filas de canales del cierre «Conversemos» (WhatsApp, email y formulario). Solo el canal y el identificador, sin descripciones ni tiempos de respuesta. La fila «Formulario» se ve solo en celular, donde el formulario queda debajo.",
     fields: [
       { field: "whatsapp_label", type: "text", label: "WhatsApp — canal", fallback: "WhatsApp", maxChars: 60, resizable: true },
       { field: "whatsapp_value", type: "text", label: "WhatsApp — número", fallback: "+54 261 543 3882", maxChars: 60, resizable: true },
@@ -263,7 +263,7 @@ export const HOME_SECTIONS: SectionDef[] = [
   {
     section: "cta_final",
     title: "Cierre «Conversemos»",
-    legend: "Un solo llamado a contacto: título y texto arriba de las tarjetas y el formulario.",
+    legend: "Un solo llamado a contacto: título y texto a la izquierda, sobre los canales; el formulario va al lado.",
     fields: [
       { field: "heading", type: "text", label: "Título", fallback: "Conversemos", maxChars: 40, resizable: true },
       {
@@ -275,7 +275,7 @@ export const HOME_SECTIONS: SectionDef[] = [
         maxChars: 400,
         resizable: true,
       },
-      { field: "email", type: "text", label: "Email de contacto", fallback: SITE_EMAIL, maxChars: 300, resizable: true },
+      // El email se muestra una sola vez, en la fila de canales (contact.email_value).
       { field: "location", type: "text", label: "Ubicación", fallback: "Mendoza, Argentina", maxChars: 60, resizable: true },
       { field: "form_button", type: "text", label: "Texto del botón del formulario", fallback: "Escribime", maxChars: 30, resizable: true },
     ],

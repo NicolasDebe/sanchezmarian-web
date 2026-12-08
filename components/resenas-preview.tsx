@@ -126,7 +126,7 @@ export function ResenasPreview({
   if (total < MIN_PARA_MOSTRAR) return null
 
   return (
-    <section className={`${bg} py-20 lg:py-28`}>
+    <section className={`${bg} overflow-x-clip py-20 lg:py-28`}>
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
 
         {/* ── Encabezado ── */}

@@ -101,11 +101,9 @@ export default async function Home() {
       <Stats content={stats} scales={scales} />
       <Enfoque content={enfoque} scales={scales} />
       <Ideas content={metodo} scales={scales} />
-      <Clientes content={clientes} scales={scales} />
-      {/* Newsletter + canal de WhatsApp: montado tras el social proof (logos de
-          clientes) para máxima motivación y visibilidad a media página. Reutiliza
-          el bloque compartido (mismo copy editable en global/newsletter). */}
-      <NewsletterSection />
+      {/* Servicios inmediatamente después del método: la vidriera no tiene
+          encabezado propio, así que se lee como continuación de «Cómo
+          trabajamos» (qué hago → cómo → con qué servicios). */}
       <HomeServicios
         servicios={{
           servicio_01: servicio1,
@@ -117,6 +115,11 @@ export default async function Home() {
         ctaScale={scales["servicios.cta_label"]}
         scales={serviciosScales}
       />
+      <Clientes content={clientes} scales={scales} />
+      {/* Newsletter + canal de WhatsApp: montado tras el social proof (logos de
+          clientes) para máxima motivación y visibilidad a media página. Reutiliza
+          el bloque compartido (mismo copy editable en global/newsletter). */}
+      <NewsletterSection />
       <Conexiones connections={connections} content={conexionesCopy} scales={globalScales} />
       {/* Reseñas: fondo hueso para mantener la alternancia entre Conexiones
           (arena) y Bio (hueso-oscuro). */}

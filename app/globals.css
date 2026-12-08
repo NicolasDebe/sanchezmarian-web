@@ -131,6 +131,25 @@ body::after {
   background-size: 300px 300px;
 }
 
+/* ── Foco de teclado ──
+   Anillo de dos tonos (bordó adentro, dorado afuera): se ve sobre fondos claros
+   Y sobre las secciones bordó. :where() deja la especificidad en 0, así que
+   cualquier estilo de foco propio de un componente le gana. Solo con teclado
+   (focus-visible): el clic con mouse no muestra el anillo. Los campos de
+   formulario quedan afuera: ya tienen su propio foco (borde) y en ellos
+   focus-visible también se activa con el mouse. */
+:where(a, button, [role="button"], summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--color-dorado);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-bordo);
+}
+
+/* Selección de texto en la paleta de la marca. */
+::selection {
+  background: rgba(102, 0, 31, 0.85);
+  color: var(--color-hueso);
+}
+
 /* ── Sistema tipográfico editorial ── */
 
 .heading-display {

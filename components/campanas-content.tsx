@@ -209,9 +209,12 @@ function CampanaCard({
   const [hov, setHov] = useState(false)
 
   const altText = featuredImage?.alt?.trim() || titulo
+  // Todas las campañas publicadas están «activas»: repetir ACTIVA en cada
+  // tarjeta era ruido. El sello solo aparece si el estado es otro.
+  const showBadge = estado !== "active"
 
   return (
-    <motion.div variants={revealCard}>
+    <motion.div variants={revealCard} className="h-full">
       <Link
         href={href}
         aria-label={`Leer comunicado completo: ${titulo}`}
@@ -219,36 +222,35 @@ function CampanaCard({
         onMouseLeave={() => setHov(false)}
         onFocus={() => setHov(true)}
         onBlur={() => setHov(false)}
-        className="campana-card-link block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-bordo"
+        className="campana-card-link block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-bordo"
         style={{
           background:     "var(--color-hueso)",
           borderRadius:   16,
-          border:         `1px solid ${hov ? "rgba(102,0,31,0.12)" : "rgba(102,0,31,0.06)"}`,
+          border:         `1px solid ${hov ? "rgba(102,0,31,0.14)" : "rgba(102,0,31,0.07)"}`,
           overflow:       "hidden",
           transform:      hov ? "translateY(-3px)" : "translateY(0)",
-          boxShadow:      hov ? "0 12px 32px -8px rgba(102, 0, 31, 0.12)" : "none",
+          boxShadow:      hov ? "0 18px 40px -20px rgba(102, 0, 31, 0.28)" : "0 1px 2px rgba(26, 0, 8, 0.03)",
           transition:     "transform 500ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 500ms cubic-bezier(0.16, 1, 0.3, 1), border-color 500ms cubic-bezier(0.16, 1, 0.3, 1)",
           textDecoration: "none",
           color:          "inherit",
         }}
       >
-        {/* Un solo layout responsive: título y bajada existen UNA vez en el HTML
-            (antes había una copia desktop y otra mobile, ocultas por CSS).
-            Mobile: miniatura 96px + cabecera, y el texto a todo el ancho.
-            Desde md: columna de imagen 40% + columna de texto 60%. */}
-        <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 p-5 sm:px-7 md:grid-cols-[40%_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-0 md:p-0">
-          <div className="relative col-start-1 row-start-1 h-24 w-24 self-start overflow-hidden rounded-lg md:row-span-2 md:h-auto md:w-auto md:aspect-[4/3] md:rounded-none">
+        {/* Un solo layout responsive (título y bajada existen UNA vez en el HTML).
+            Celular: fila compacta, miniatura 96px + cabecera y el texto debajo.
+            Desde sm: tarjeta vertical de grilla, foto arriba 16:10. */}
+        <div className="grid h-full grid-cols-[96px_minmax(0,1fr)] gap-x-4 p-5 sm:flex sm:flex-col sm:p-0">
+          <div className="relative col-start-1 row-start-1 h-24 w-24 self-start overflow-hidden rounded-lg sm:aspect-[16/10] sm:h-auto sm:w-full sm:rounded-none">
             {featuredImage ? (
               <Image
                 src={featuredImage.url}
                 alt={altText}
                 fill
-                sizes="(max-width: 767px) 96px, 40vw"
+                sizes="(max-width: 639px) 96px, (max-width: 1023px) 50vw, 400px"
                 preload={priority}
                 style={{
                   objectFit:  "cover",
                   transform:  hov ? "scale(1.04)" : "scale(1)",
-                  transition: "transform 600ms cubic-bezier(0.16, 1, 0.3, 1)",
+                  transition: "transform 700ms cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               />
             ) : (
@@ -256,44 +258,53 @@ function CampanaCard({
             )}
           </div>
 
-          {/* Cabecera. Mobile: marca + estado / título / fecha.
-              Desde md: marca y título a la izquierda, estado y fecha a la derecha. */}
-          <div className="col-start-2 row-start-1 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-2 md:gap-x-4 md:pt-8 md:pl-10 md:pr-[clamp(24px,3vw,40px)]">
+          {/* Cabecera: marca (+ fecha a la derecha desde sm) / título. */}
+          <div className="col-start-2 row-start-1 min-w-0 sm:px-6 sm:pt-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <p
+                className="min-w-0 truncate font-mono uppercase"
+                style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-bordo)" }}
+              >
+                {marca}
+              </p>
+              <p
+                className="hidden shrink-0 font-mono sm:block"
+                style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.6 }}
+              >
+                {fecha}
+              </p>
+            </div>
             <p
-              className="col-start-1 row-start-1 font-mono uppercase"
-              style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em", color: "var(--color-bordo)" }}
-            >
-              {marca}
-            </p>
-            <span
-              className="col-start-2 row-start-1 justify-self-end font-mono uppercase"
-              style={{
-                fontSize:      "var(--fs-micro)",
-                letterSpacing: "0.1em",
-                borderRadius:  100,
-                padding:       "4px 12px",
-                ...BADGE_STYLES[estado],
-              }}
-            >
-              {STATUS_LABELS[estado]}
-            </span>
-            <p
-              className="col-span-2 col-start-1 row-start-2 mt-1.5 font-playfair md:col-span-1 md:mt-2"
+              className="mt-1.5 font-playfair sm:mt-3 sm:text-balance"
               style={{ fontSize: "var(--fs-lead)", fontWeight: 600, color: "var(--color-negro-bordo)", lineHeight: 1.3 }}
             >
               {titulo}
             </p>
             <p
-              className="col-span-2 col-start-1 row-start-3 mt-2 font-mono md:col-span-1 md:col-start-2 md:row-start-2 md:justify-self-end"
-              style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.45 }}
+              className="mt-2 font-mono sm:hidden"
+              style={{ fontSize: "var(--fs-eyebrow)", color: "var(--color-gris-bordo)", opacity: 0.6 }}
             >
               {fecha}
             </p>
+            {showBadge && (
+              <span
+                className="mt-3 inline-block font-mono uppercase"
+                style={{
+                  fontSize:      "var(--fs-micro)",
+                  letterSpacing: "0.1em",
+                  borderRadius:  100,
+                  padding:       "4px 12px",
+                  ...BADGE_STYLES[estado],
+                }}
+              >
+                {STATUS_LABELS[estado]}
+              </span>
+            )}
           </div>
 
           <div
-            className="col-span-2 row-start-2 mt-4 self-start pt-4 md:col-span-1 md:col-start-2 md:mt-5 md:ml-10 md:mr-[clamp(24px,3vw,40px)] md:pt-5 md:pb-8"
-            style={{ borderTop: "1px solid rgba(201, 168, 130, 0.12)" }}
+            className="col-span-2 row-start-2 mt-4 flex flex-col self-stretch pt-4 sm:mx-6 sm:mt-5 sm:flex-1 sm:pb-6"
+            style={{ borderTop: "1px solid rgba(201, 168, 130, 0.2)" }}
           >
             <p
               className="font-sans"
@@ -311,7 +322,7 @@ function CampanaCard({
             </p>
 
             <span
-              className="font-sans"
+              className="font-sans sm:mt-auto"
               style={{
                 fontSize:   "var(--fs-caption)",
                 color:      "var(--color-bordo)",
@@ -319,7 +330,7 @@ function CampanaCard({
                 display:    "inline-flex",
                 alignItems: "center",
                 gap:        hov ? 8 : 4,
-                marginTop:  16,
+                paddingTop: 16,
                 transition: "gap 0.3s ease",
               }}
             >
@@ -411,8 +422,18 @@ function ClientChips({
 
 // ─── Grid de campañas ─────────────────────────────────────────────────────────
 
+/** Tarjetas por tanda: 3 filas de la grilla de escritorio. */
+const PAGE_SIZE = 9
+
 function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
   const [activeClient, setActiveClient] = useState<string | null>(null)
+  const [limit, setLimit] = useState(PAGE_SIZE)
+
+  // Al cambiar de cliente se vuelve a la primera tanda.
+  const selectClient = (key: string | null) => {
+    setActiveClient(key)
+    setLimit(PAGE_SIZE)
+  }
 
   const grupos = useMemo(() => groupCampaignsByClient(campaigns), [campaigns])
 
@@ -422,7 +443,7 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
   )
 
   return (
-    <section className="bg-hueso-oscuro" style={{ paddingTop: 100, paddingBottom: 100 }}>
+    <section className="bg-hueso-oscuro py-20 lg:py-24">
       <div className="max-w-7xl mx-auto" style={{ padding: "0 clamp(20px, 5vw, 64px)" }}>
 
         <motion.div
@@ -457,7 +478,7 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
             grupos={grupos}
             total={campaigns.length}
             activo={activeClient}
-            onChange={setActiveClient}
+            onChange={selectClient}
           />
         )}
 
@@ -477,10 +498,9 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="flex flex-col"
-          style={{ gap: 24 }}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
         >
-          {visibles.map((c, i) => {
+          {visibles.slice(0, limit).map((c, i) => {
             // images viene ya ordenado por position ASC desde lib/campaigns.ts.
             // La foto destacada es siempre la primera (menor position).
             const first = c.images?.[0]
@@ -502,6 +522,27 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
             )
           })}
         </motion.div>
+        )}
+
+        {/* Paginación: antes se listaban todas (37 tarjetas, ~17.000 px de
+            scroll). Ahora van de a 9, con el total a la vista. */}
+        {visibles.length > limit && (
+          <div className="mt-12 flex flex-col items-center gap-3">
+            <p className="font-mono uppercase text-gris-bordo/70" style={{ fontSize: "var(--fs-micro)", letterSpacing: "0.14em" }}>
+              Mostrando {Math.min(limit, visibles.length)} de {visibles.length}
+            </p>
+            <motion.button
+              type="button"
+              onClick={() => setLimit((l) => l + PAGE_SIZE)}
+              whileTap={{ scale: tapScale }}
+              transition={springSnappy}
+              className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-bordo px-7 py-3 font-sans font-semibold text-bordo transition-colors hover:bg-bordo hover:text-hueso"
+              style={{ fontSize: "var(--fs-caption)" }}
+            >
+              Ver más comunicados
+              <ArrowRight size={14} strokeWidth={2} className="rotate-90 transition-transform duration-200 group-hover:translate-y-0.5" />
+            </motion.button>
+          </div>
         )}
 
       </div>
