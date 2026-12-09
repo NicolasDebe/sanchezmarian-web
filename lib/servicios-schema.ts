@@ -75,7 +75,7 @@ export const SERVICIOS_SECTIONS: SectionDef[] = [
       },
       { field: "includes_label", type: "text", label: "Label de la lista", fallback: "Qué incluye:", maxChars: 40, resizable: true },
       { field: "sub_1_title", type: "text", label: "Punto 1 — Título", fallback: "Planificación y visión integral", maxChars: 80, resizable: true },
-      { field: "sub_1_desc", type: "longtext", plain: true, label: "Punto 1 — Descripción", fallback: "Diseñamos o ordenamos la estrategia general y articulamos cada acción interna y externa bajo una misma dirección.", maxChars: 400, resizable: true },
+      { field: "sub_1_desc", type: "longtext", plain: true, label: "Punto 1 — Descripción", fallback: "Diseñamos u ordenamos la estrategia general y articulamos cada acción interna y externa bajo una misma dirección.", maxChars: 400, resizable: true },
       { field: "sub_2_title", type: "text", label: "Punto 2 — Título", fallback: "Delegación sin sobrecarga operativa", maxChars: 80, resizable: true },
       { field: "sub_2_desc", type: "longtext", plain: true, label: "Punto 2 — Descripción", fallback: "Asumo la supervisión editorial y técnica de redacciones, piezas y campañas para que no tengas que resolver cada detalle diario, manteniendo siempre instancias claras de validación directiva.", maxChars: 400, resizable: true },
       { field: "sub_3_title", type: "text", label: "Punto 3 — Título", fallback: "Acompañamiento a equipos y proveedores", maxChars: 80, resizable: true },
