@@ -174,12 +174,11 @@ una sección por página).
   url, alt, position — menor position = foto destacada). Bucket Storage
   público `campaign-images`, archivos en `{slug}/{timestamp}-{random}-{nombre}`.
 - Status canónicos: `draft` / `active` / `finished` (labels Borrador/Activa/
-  Finalizada). Migración `supabase/migrations/20260611_campaigns_status.sql`
-  (idempotente, pegar en el SQL Editor) convierte los legacy ACTIVA/FINALIZADA
-  y extiende el CHECK constraint. HASTA CORRERLA la base rechaza drafts: el
-  código normaliza al leer (`normalizeStatus`) y al escribir reintenta con el
-  valor legacy (`legacyStatus`); guardar un borrador devuelve un error claro
-  pidiendo correr la migración.
+  Finalizada). Migraciones `20260611_campaigns_status.sql` y
+  `20261230_campaigns_drafts_private.sql` corridas en PROD el 30/12/2026.
+  Los borradores no se leen con la clave pública (RLS en `campaigns` y
+  `campaign_images`): la vista previa usa `getCampaignForPreview` (service
+  role) después de verificar la sesión.
 - Público: `/campanas` (revalidate 60, `getPublicCampaigns()` filtra drafts,
   fallback hardcoded en `data/campaigns-fallback.ts` si Supabase falla) y
   `/campanas/[slug]` (force-dynamic, detalle con `.rich-content` de
@@ -545,9 +544,8 @@ alguien la escribe → confirma su mail → Marian decide → se ve en el sitio.
 - Correr la migración SQL de clippings en el dashboard + seed (paso manual,
   ver arriba). Hasta entonces el admin de clippings muestra el aviso de setup
   y la página pública usa el fallback.
-- Correr la migración SQL de campañas
-  (`supabase/migrations/20260611_campaigns_status.sql`) en el SQL Editor para
-  habilitar borradores (ver sección Campañas).
+- ~~Correr la migración SQL de campañas para habilitar borradores~~ → hecho
+  (30/12/2026).
 - ~~Sesión 3: reorder de fotos por drag & drop~~ → hecho (PhotoManager,
   2026-06-11).
 - Páginas secundarias (`/privacidad`, `/terminos`, `/sobre-marian`)

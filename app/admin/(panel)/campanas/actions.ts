@@ -4,17 +4,13 @@ import { revalidatePath } from "next/cache"
 import slugify from "slugify"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase"
-import { legacyStatus, type CampaignStatus } from "@/lib/types/campaign"
+import type { CampaignStatus } from "@/lib/types/campaign"
 
 const BUCKET = "campaign-images"
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"]
 const ALLOWED_EXT = ["jpg", "jpeg", "png", "webp"]
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-
-const MIGRATION_HINT =
-  "La base todavía no acepta borradores. Pedile a Nico que corra la migración " +
-  "supabase/migrations/20260611_campaigns_status.sql en el SQL Editor de Supabase."
 
 export interface CampaignInput {
   title: string
@@ -98,15 +94,6 @@ async function uniqueSlug(
   }
 }
 
-/**
- * Inserta/actualiza manejando el CHECK constraint legacy: hasta que se corra
- * la migración, la base solo acepta 'ACTIVA'/'FINALIZADA'. Si rechaza el valor
- * canónico, se reintenta con el legacy; los borradores no tienen equivalente.
- */
-function isCheckViolation(error: { code?: string } | null): boolean {
-  return error?.code === "23514"
-}
-
 function storagePathFromUrl(url: string): string | null {
   const marker = `/storage/v1/object/public/${BUCKET}/`
   const idx = url.indexOf(marker)
@@ -141,27 +128,15 @@ export async function createCampaign(
       title: data.title.trim(),
       description: data.description.trim(),
       content: data.content,
-      status: data.status as string,
+      status: data.status,
       date: data.date.trim(),
     }
 
-    let { data: inserted, error } = await admin
+    const { data: inserted, error } = await admin
       .from("campaigns")
       .insert(payload)
       .select()
       .single()
-
-    if (isCheckViolation(error)) {
-      const legacy = legacyStatus(data.status)
-      if (!legacy) return { success: false, error: MIGRATION_HINT }
-      const retry = await admin
-        .from("campaigns")
-        .insert({ ...payload, status: legacy })
-        .select()
-        .single()
-      inserted = retry.data
-      error = retry.error
-    }
 
     if (error || !inserted)
       return { success: false, error: "No se pudo guardar la campaña. Intentá de nuevo." }
@@ -238,23 +213,12 @@ export async function updateCampaign(
       title: data.title.trim(),
       description: data.description.trim(),
       content: data.content,
-      status: data.status as string,
+      status: data.status,
       date: data.date.trim(),
       updated_at: new Date().toISOString(),
     }
 
-    let { error } = await admin.from("campaigns").update(payload).eq("id", id)
-
-    if (isCheckViolation(error)) {
-      const legacy = legacyStatus(data.status)
-      if (!legacy) return { success: false, error: MIGRATION_HINT }
-      const retry = await admin
-        .from("campaigns")
-        .update({ ...payload, status: legacy })
-        .eq("id", id)
-      error = retry.error
-    }
-
+    const { error } = await admin.from("campaigns").update(payload).eq("id", id)
     if (error) return { success: false, error: "No se pudo guardar. Intentá de nuevo." }
 
     revalidatePath("/sala-de-prensa")

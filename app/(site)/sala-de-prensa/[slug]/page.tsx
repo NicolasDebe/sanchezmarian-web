@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { CampanaDetail } from "@/components/campana-detail"
 import { NewsletterSection } from "@/components/newsletter-section"
-import { getCampaignBySlug } from "@/lib/campaigns"
+import { getCampaignBySlug, getCampaignForPreview } from "@/lib/campaigns"
 import { createClient } from "@/lib/supabase/server"
 import { ogImageUrl, getOgDefaults, SITE_URL } from "@/lib/seo"
 
@@ -18,9 +18,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const campaign = await getCampaignBySlug(slug)
-  if (!campaign || campaign.status === "draft") {
-    return { title: "Sala de prensa — Marian Sánchez" }
-  }
+  if (!campaign) return { title: "Sala de prensa — Marian Sánchez" }
 
   // Primera imagen de la campaña (images viene ordenada por position ASC en
   // getCampaignBySlug). Si no tiene fotos, cae a la imagen OG global.
@@ -86,18 +84,16 @@ function DraftBanner() {
 export default async function CampanaPage({ params, searchParams }: Props) {
   const [{ slug }, { preview }] = await Promise.all([params, searchParams])
 
-  const campaign = await getCampaignBySlug(slug)
-  if (!campaign) notFound()
-
-  const isDraft = campaign.status === "draft"
-  if (isDraft) {
-    const allowed = preview === "true" && (await isAuthenticated())
-    if (!allowed) notFound()
+  let campaign = await getCampaignBySlug(slug)
+  // Un borrador solo se ve con ?preview=true y sesión del panel iniciada.
+  if (!campaign && preview === "true" && (await isAuthenticated())) {
+    campaign = await getCampaignForPreview(slug)
   }
+  if (!campaign) notFound()
 
   return (
     <>
-      {isDraft && <DraftBanner />}
+      {campaign.status === "draft" && <DraftBanner />}
       <CampanaDetail campaign={campaign} newsletter={<NewsletterSection />} />
     </>
   )

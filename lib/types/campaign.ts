@@ -32,18 +32,12 @@ export const STATUS_LABELS: Record<CampaignStatus, string> = {
 }
 
 /**
- * La base puede tener todavía los valores legacy en español
- * (hasta correr supabase/migrations/20260611_campaigns_status.sql).
+ * Todo lo que no sea activa o finalizada cuenta como borrador (no se publica).
+ * Acepta también los valores en español que la base usó hasta el 30/12/2026,
+ * por si se restaura una copia vieja.
  */
 export function normalizeStatus(raw: string): CampaignStatus {
   if (raw === "active" || raw === "ACTIVA") return "active"
   if (raw === "finished" || raw === "FINALIZADA") return "finished"
   return "draft"
-}
-
-/** Valor legacy equivalente para escribir pre-migración. Draft no tiene. */
-export function legacyStatus(status: CampaignStatus): string | null {
-  if (status === "active") return "ACTIVA"
-  if (status === "finished") return "FINALIZADA"
-  return null
 }

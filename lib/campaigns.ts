@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase"
+import { supabase, createAdminClient } from "@/lib/supabase"
 import { FALLBACK_CAMPAIGNS } from "@/data/campaigns-fallback"
 import { normalizeStatus, type Campaign, type CampaignImage } from "@/lib/types/campaign"
 
@@ -33,7 +33,10 @@ export async function getPublicCampaigns(): Promise<Campaign[]> {
   }
 }
 
-/** Una campaña por slug, cualquier status (el caller decide qué hacer con drafts). */
+/**
+ * Una campaña publicada por slug. Los borradores no salen por acá: la base no
+ * se los entrega a la clave pública, y el filtro de abajo es el segundo seguro.
+ */
 export async function getCampaignBySlug(slug: string): Promise<Campaign | null> {
   try {
     const { data, error } = await supabase
@@ -43,8 +46,29 @@ export async function getCampaignBySlug(slug: string): Promise<Campaign | null> 
       .maybeSingle()
 
     if (error) throw error
-    return data ? normalizeCampaign(data) : null
+    const campaign = data ? normalizeCampaign(data) : null
+    return campaign?.status === "draft" ? null : campaign
   } catch {
     return FALLBACK_CAMPAIGNS.find((c) => c.slug === slug) ?? null
+  }
+}
+
+/**
+ * Una campaña por slug en cualquier estado, con service role. SOLO para la vista
+ * previa de borradores: quien la llama tiene que verificar antes la sesión.
+ */
+export async function getCampaignForPreview(slug: string): Promise<Campaign | null> {
+  try {
+    const admin = createAdminClient()
+    const { data, error } = await admin
+      .from("campaigns")
+      .select("*, images:campaign_images(*)")
+      .eq("slug", slug)
+      .maybeSingle()
+
+    if (error) return null
+    return data ? normalizeCampaign(data) : null
+  } catch {
+    return null
   }
 }
