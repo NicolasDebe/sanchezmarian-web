@@ -6,6 +6,10 @@ import { TextSizePreviewBridge } from "@/components/text-size-preview-bridge"
 import { getGlobalContent } from "@/lib/global-content"
 import { MotionProvider } from "@/components/ui/motion-provider"
 
+// El menú y el pie salen de la base: así se refrescan en todas las páginas del
+// grupo, también en las que no definen su propio revalidate (privacidad, términos).
+export const revalidate = 60
+
 /**
  * Layout del sitio público. Incluye <Navbar> y <Footer> una sola vez para todas
  * las páginas del grupo (site); las páginas solo renderizan su contenido.

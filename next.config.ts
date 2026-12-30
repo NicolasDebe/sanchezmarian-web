@@ -23,14 +23,17 @@ const nextConfig: NextConfig = {
     // borrar: son enlaces que ya se compartieron por mail, WhatsApp y prensa.
     // permanent: true → 308 (redirect permanente, equivalente SEO al 301 y
     // recomendado por Next porque preserva el método de la request).
-    // `/:path*` abarca la página y todo lo que cuelga de ella: cada comunicado
-    // y cada artículo lleva a su propia dirección nueva, no al listado.
+    // `/:path+` abarca lo que cuelga de cada página: cada comunicado y cada
+    // artículo lleva a su propia dirección nueva. El listado va aparte porque
+    // con `/:path*` Vercel le agrega una barra al final y redirige dos veces.
     return [
       { source: "/sobre-marian", destination: "/detras-de-la-estrategia", permanent: true },
       { source: "/mis-valores", destination: "/detras-de-la-estrategia", permanent: true },
       { source: "/casos-de-exito", destination: "/en-los-medios", permanent: true },
-      { source: "/campanas/:path*", destination: "/sala-de-prensa/:path*", permanent: true },
-      { source: "/blog/:path*", destination: "/negocios-que-conectan/:path*", permanent: true },
+      { source: "/campanas", destination: "/sala-de-prensa", permanent: true },
+      { source: "/campanas/:path+", destination: "/sala-de-prensa/:path+", permanent: true },
+      { source: "/blog", destination: "/negocios-que-conectan", permanent: true },
+      { source: "/blog/:path+", destination: "/negocios-que-conectan/:path+", permanent: true },
     ]
   },
 };
