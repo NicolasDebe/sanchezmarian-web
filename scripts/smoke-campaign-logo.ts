@@ -19,7 +19,7 @@ async function run() {
 
   for (const [slug, expect] of Object.entries(CASES)) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
-    await page.goto(`${BASE}/campanas/${slug}`, { waitUntil: "networkidle" })
+    await page.goto(`${BASE}/sala-de-prensa/${slug}`, { waitUntil: "networkidle" })
 
     const img = page.locator('img[alt^="Logo de"]')
     const count = await img.count()

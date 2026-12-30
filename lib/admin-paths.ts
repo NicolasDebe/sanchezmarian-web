@@ -9,12 +9,12 @@
 export const PAGE_PATHS: Record<string, string> = {
   home: "/",
   servicios: "/servicios",
-  mis_valores: "/mis-valores",
-  casos_de_exito: "/casos-de-exito",
+  mis_valores: "/detras-de-la-estrategia",
+  casos_de_exito: "/en-los-medios",
   contacto: "/contacto",
   resenas: "/resenas",
-  campanas: "/campanas",
-  blog: "/blog",
+  campanas: "/sala-de-prensa",
+  blog: "/negocios-que-conectan",
   global: "/",
   seo: "/",
 }

@@ -62,14 +62,14 @@ async function main() {
     title: TEST_TITLE,
     excerpt: "Bajada de prueba con la extensión suficiente para poder publicarse.",
     content: `<h2>Subtítulo</h2><p>${"palabra ".repeat(450)}</p>`,
-    category: "prensa",
+    category: "mi-mirada",
     status: "draft",
     published_at: "2026-01-15",
   }).select().single()
   check("se inserta el borrador", !ins.error, ins.error?.message)
-  check("sin sesión, el borrador da 404", (await get(`/blog/${TEST_SLUG}`)).status === 404)
-  check("con ?preview=true sin sesión, también 404", (await get(`/blog/${TEST_SLUG}?preview=true`)).status === 404)
-  check("no figura en /blog", !(await get("/blog")).html.includes(TEST_TITLE))
+  check("sin sesión, el borrador da 404", (await get(`/negocios-que-conectan/${TEST_SLUG}`)).status === 404)
+  check("con ?preview=true sin sesión, también 404", (await get(`/negocios-que-conectan/${TEST_SLUG}?preview=true`)).status === 404)
+  check("no figura en /negocios-que-conectan", !(await get("/negocios-que-conectan")).html.includes(TEST_TITLE))
 
   console.log("\n[2] Panel")
   const noAuth = await get("/admin/blog")
@@ -93,21 +93,21 @@ async function main() {
   check("formulario de alta", (await get("/admin/blog/nueva", cookie)).html.includes("Nuevo artículo"))
   check("formulario de edición", (await get(`/admin/blog/${TEST_SLUG}/editar`, cookie)).html.includes("Editar artículo"))
   check("editor de textos del blog", (await get("/admin/edit/blog", cookie)).html.includes("Nombre del blog"))
-  const preview = await get(`/blog/${TEST_SLUG}?preview=true`, cookie)
+  const preview = await get(`/negocios-que-conectan/${TEST_SLUG}?preview=true`, cookie)
   check("vista previa con sesión", preview.status === 200 && preview.html.includes("Vista previa"))
 
   console.log("\n[3] Publicado")
   await admin.from("blog_posts").update({ status: "published" }).eq("slug", TEST_SLUG)
-  const post = await get(`/blog/${TEST_SLUG}`)
+  const post = await get(`/negocios-que-conectan/${TEST_SLUG}`)
   check("la nota responde 200", post.status === 200, `→ ${post.status}`)
   check("muestra título", post.html.includes(TEST_TITLE))
-  check("muestra categoría", post.html.includes("Prensa"))
+  check("muestra categoría", post.html.includes("Mi mirada"))
   check("muestra fecha", post.html.includes("15 de enero de 2026"))
   check("muestra tiempo de lectura (3 min)", /3(<!-- -->)? min de lectura/.test(post.html))
   check("suscripción al pie", post.html.includes('id="newsletter"'))
-  check("canonical propio", post.html.includes(`/blog/${TEST_SLUG}"`))
-  const index = await get("/blog")
-  check("figura en /blog", index.html.includes(TEST_TITLE))
+  check("canonical propio", post.html.includes(`/negocios-que-conectan/${TEST_SLUG}"`))
+  const index = await get("/negocios-que-conectan")
+  check("figura en /negocios-que-conectan", index.html.includes(TEST_TITLE))
   const search = await get("/api/buscar")
   check("figura en el buscador", search.html.includes(TEST_SLUG))
 

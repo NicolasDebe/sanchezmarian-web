@@ -95,12 +95,12 @@ export function CampanaDetail({
       >
         <motion.div variants={fadeUp}>
           <Link
-            href="/campanas"
+            href="/sala-de-prensa"
             className="group inline-flex min-h-10 items-center gap-2 font-sans text-gris-bordo transition-colors hover:text-bordo"
             style={{ fontSize: "var(--fs-caption)" }}
           >
             <ArrowLeft size={13} strokeWidth={2} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
-            Todas las campañas
+            Todos los comunicados
           </Link>
         </motion.div>
 

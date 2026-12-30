@@ -16,7 +16,7 @@ function normalizeCampaign(row: any): Campaign {
   return { ...row, status: normalizeStatus(row.status), images } as Campaign
 }
 
-/** Campañas visibles en /campanas: activas y finalizadas (sin borradores). */
+/** Campañas visibles en /sala-de-prensa: activas y finalizadas (sin borradores). */
 export async function getPublicCampaigns(): Promise<Campaign[]> {
   try {
     const { data, error } = await supabase

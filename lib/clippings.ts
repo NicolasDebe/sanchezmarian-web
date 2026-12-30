@@ -1,5 +1,5 @@
 /**
- * Clippings de /casos-de-exito — tipos, lectura pública y fallback.
+ * Clippings de /en-los-medios — tipos, lectura pública y fallback.
  *
  * Lectura pública SIEMPRE con fallback: si Supabase falla o las tablas
  * todavía no existen, la página se arma con los datos hardcoded de
@@ -74,7 +74,7 @@ export const FORMATS: ClippingFormat[] = ["Digital", "Gráfico", "TV", "Radio", 
 
 /**
  * Topes de largo de los campos editables de un clipping, alineados al render
- * público (/casos-de-exito): el título se recorta a 2 líneas y el medio es un
+ * público (/en-los-medios): el título se recorta a 2 líneas y el medio es un
  * nombre corto en mono. Validados en el form (cliente) y en el server action.
  */
 export const CLIPPING_LIMITS = { medium: 80, title: 220, url: 500 } as const

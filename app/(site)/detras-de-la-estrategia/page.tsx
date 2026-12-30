@@ -7,10 +7,10 @@ import { buildMetadata, SITE_URL } from "@/lib/seo"
 export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata("mis_valores", `${SITE_URL}/mis-valores`)
+  return buildMetadata("mis_valores", `${SITE_URL}/detras-de-la-estrategia`)
 }
 
-export default async function MisValoresPage() {
+export default async function DetrasDeLaEstrategiaPage() {
   const [content, scales] = await Promise.all([
     getPageContent("mis_valores", MIS_VALORES_SECTIONS),
     getTextScales("mis_valores"),

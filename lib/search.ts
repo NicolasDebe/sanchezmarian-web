@@ -19,7 +19,6 @@
  *  - `content_versions`, `text_sizes`, `field_fonts`, `design_settings`.
  */
 
-import { supabase } from "@/lib/supabase"
 import { getPublicCampaigns } from "@/lib/campaigns"
 import { getPublishedPosts } from "@/lib/blog"
 import { categoryLabel, formatPostDate } from "@/lib/types/blog"
@@ -28,6 +27,16 @@ import { getPublishedTestimonials } from "@/lib/testimonials"
 import { findClient } from "@/lib/client-logos"
 import { htmlToPlainText } from "@/lib/rich-text"
 import { PAGE_PATHS } from "@/lib/admin-paths"
+import { getPageContent } from "@/lib/content"
+import type { SectionDef } from "@/lib/content-schema"
+import { HOME_SECTIONS } from "@/lib/home-schema"
+import { SERVICIOS_SECTIONS } from "@/lib/servicios-schema"
+import { MIS_VALORES_SECTIONS } from "@/lib/mis-valores-schema"
+import { CASOS_SECTIONS } from "@/lib/casos-schema"
+import { CAMPANAS_SECTIONS } from "@/lib/campanas-schema"
+import { BLOG_SECTIONS } from "@/lib/blog-schema"
+import { CONTACTO_SECTIONS } from "@/lib/contacto-schema"
+import { RESENAS_SECTIONS } from "@/lib/resenas-schema"
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -49,17 +58,6 @@ export interface SearchDoc {
   external?: boolean
 }
 
-export const KIND_LABELS: Record<SearchKind, string> = {
-  campana: "Campañas",
-  articulo: "Blog",
-  gacetilla: "Gacetillas",
-  resena: "Reseñas",
-  pagina: "Páginas",
-}
-
-/** Orden en que se muestran los grupos de resultados. */
-export const KIND_ORDER: SearchKind[] = ["campana", "articulo", "gacetilla", "resena", "pagina"]
-
 /**
  * Tope de texto indexado por documento. Alcanza para que el matcher encuentre
  * cualquier término del cuerpo sin inflar el JSON que baja el browser.
@@ -79,34 +77,46 @@ function clamp(text: string, max = BODY_MAX): string {
  * afuera. El href sale de PAGE_PATHS (lib/admin-paths.ts), que ya es la fuente
  * de verdad de página → ruta.
  */
-const INDEXED_PAGES: Record<string, { title: string; subtitle: string }> = {
+const INDEXED_PAGES: Record<string, { title: string; subtitle: string; schema: SectionDef[] }> = {
   home: {
     title: "Inicio",
     subtitle: "Comunicación estratégica en Mendoza",
+    schema: HOME_SECTIONS,
   },
   servicios: {
     title: "Servicios",
     subtitle: "Qué hago y cómo trabajo",
+    schema: SERVICIOS_SECTIONS,
   },
   mis_valores: {
-    title: "Mis valores",
-    subtitle: "Quién soy y en qué creo",
+    title: "Detrás de la estrategia",
+    subtitle: "Quién soy y cómo trabajo",
+    schema: MIS_VALORES_SECTIONS,
   },
   casos_de_exito: {
-    title: "Casos de éxito",
-    subtitle: "Repercusión en medios",
+    title: "En los medios",
+    subtitle: "Lo último que se publicó y todas las coberturas",
+    schema: CASOS_SECTIONS,
+  },
+  campanas: {
+    title: "Sala de prensa",
+    subtitle: "Comunicados, lanzamientos y convocatorias",
+    schema: CAMPANAS_SECTIONS,
+  },
+  blog: {
+    title: "Negocios que conectan",
+    subtitle: "Mi mirada sobre comunicación",
+    schema: BLOG_SECTIONS,
   },
   contacto: {
     title: "Contacto",
     subtitle: "Cómo escribirme",
+    schema: CONTACTO_SECTIONS,
   },
   resenas: {
     title: "Reseñas",
     subtitle: "Lo que dicen marcas y periodistas",
-  },
-  blog: {
-    title: "Blog",
-    subtitle: "Artículos y análisis",
+    schema: RESENAS_SECTIONS,
   },
 }
 
@@ -123,7 +133,7 @@ async function campaignDocs(): Promise<SearchDoc[]> {
       // ("QuienVino" / "QuienVino App") al nombre del catálogo.
       subtitle: findClient(c.brand)?.name ?? c.brand.trim(),
       body: clamp(`${htmlToPlainText(c.description)} ${htmlToPlainText(c.content)}`),
-      href: `/campanas/${c.slug}`,
+      href: `/sala-de-prensa/${c.slug}`,
       meta: c.date,
     }))
   } catch {
@@ -140,7 +150,7 @@ async function blogDocs(): Promise<SearchDoc[]> {
     title: p.title,
     subtitle: categoryLabel(p.category),
     body: clamp(`${p.excerpt} ${htmlToPlainText(p.content)}`),
-    href: `/blog/${p.slug}`,
+    href: `/negocios-que-conectan/${p.slug}`,
     meta: formatPostDate(p.published_at),
   }))
 }
@@ -159,9 +169,9 @@ async function clippingDocs(): Promise<SearchDoc[]> {
         subtitle: `${findClient(client.name)?.name ?? client.name} · ${k.medium}`,
         body: "",
         // Las gacetillas de radio sin web no tienen `url`: en ese caso el
-        // resultado lleva al bloque del cliente en /casos-de-exito, que es el
+        // resultado lleva al bloque del cliente en /en-los-medios, que es el
         // ancla que ya renderiza casos-client.tsx (id="cliente-{slug}").
-        href: k.url ?? `/casos-de-exito#cliente-${client.slug}`,
+        href: k.url ?? `/en-los-medios#cliente-${client.slug}`,
         meta: clippingYear(k.published_at),
         external: !!k.url,
       })),
@@ -192,40 +202,34 @@ async function testimonialDocs(): Promise<SearchDoc[]> {
  * Un documento POR PÁGINA, no por bloque: todo el copy de la página se
  * concatena en un solo `body`. Si no, buscar "prensa" devolvía cinco filas de
  * la misma página (una por cada bloque donde aparece la palabra).
+ *
+ * Lee con getPageContent, igual que las páginas: se indexa exactamente lo que se
+ * ve, sin filas huérfanas ni textos que ya fueron reemplazados.
  */
 async function pageDocs(): Promise<SearchDoc[]> {
   try {
-    const { data, error } = await supabase
-      .from("content_blocks")
-      .select("page, value, value_long")
-      .in("page", Object.keys(INDEXED_PAGES))
-
-    if (error || !data) return []
-
-    const textByPage = new Map<string, string[]>()
-    for (const row of data) {
-      const raw = (row.value_long ?? row.value) as string | null
-      if (!raw) continue
-      const page = row.page as string
-      if (!textByPage.has(page)) textByPage.set(page, [])
-      textByPage.get(page)!.push(htmlToPlainText(raw))
-    }
-
-    return Object.entries(INDEXED_PAGES).flatMap(([page, info]) => {
-      const href = PAGE_PATHS[page]
-      if (!href) return []
-      return [{
-        id: `pagina-${page}`,
-        kind: "pagina" as const,
-        title: info.title,
-        subtitle: info.subtitle,
-        // Las páginas se indexan con más cuerpo que el resto: son el único
-        // documento de toda su página y es donde viven términos como
-        // "vocería" o "gacetilla" que la gente va a buscar.
-        body: clamp((textByPage.get(page) ?? []).join(" "), 2000),
-        href,
-      }]
-    })
+    return await Promise.all(
+      Object.entries(INDEXED_PAGES).map(async ([page, info]) => {
+        const content = await getPageContent(page, info.schema)
+        const text = Object.values(content)
+          .flatMap((section) => Object.values(section))
+          // Los campos que guardan un link no son texto que alguien busque.
+          .filter((value) => value && !/^(\/|https?:)/.test(value))
+          .map(htmlToPlainText)
+          .join(" ")
+        return {
+          id: `pagina-${page}`,
+          kind: "pagina" as const,
+          title: info.title,
+          subtitle: info.subtitle,
+          // Las páginas se indexan con más cuerpo que el resto: son el único
+          // documento de toda su página y es donde viven términos como
+          // "vocería" o "gacetilla" que la gente va a buscar.
+          body: clamp(text, 2000),
+          href: PAGE_PATHS[page],
+        }
+      }),
+    )
   } catch {
     return []
   }

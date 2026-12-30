@@ -16,7 +16,7 @@ interface AudioPlayerProps {
 /**
  * Reproductor de audio custom, coherente con la estética del sitio.
  *
- * - 'full': en las cards públicas de /casos-de-exito.
+ * - 'full': en las cards públicas de /en-los-medios.
  * - 'compact': en el form admin.
  *
  * Carga diferida: el <audio> solo se monta cuando el player entra al viewport

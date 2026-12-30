@@ -46,7 +46,7 @@ async function main() {
 
   for (const [route, name] of [
     ["/servicios", "01-servicios-mobile-cta-bar"],
-    ["/campanas", "02-campanas-mobile-cta-bar"],
+    ["/sala-de-prensa", "02-campanas-mobile-cta-bar"],
   ] as const) {
     const page = await mobile.newPage()
     await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" })
@@ -59,7 +59,7 @@ async function main() {
   // Scroll progress en /casos (mobile, scrolleado un poco)
   {
     const page = await mobile.newPage()
-    await page.goto(`${BASE}/casos-de-exito`, { waitUntil: "networkidle" })
+    await page.goto(`${BASE}/en-los-medios`, { waitUntil: "networkidle" })
     await scrollToFraction(page, 0.35)
     await page.screenshot({ path: path.join(OUT, "03-casos-mobile-scroll-progress.png") })
     console.log("✓ 03-casos-mobile-scroll-progress")
@@ -93,7 +93,7 @@ async function main() {
   // Scroll progress desktop en /casos (barra dorada arriba).
   {
     const page = await desktop.newPage()
-    await page.goto(`${BASE}/casos-de-exito`, { waitUntil: "networkidle" })
+    await page.goto(`${BASE}/en-los-medios`, { waitUntil: "networkidle" })
     await scrollToFraction(page, 0.5)
     await page.mouse.move(640, 120, { steps: 6 })
     await page.waitForTimeout(700)

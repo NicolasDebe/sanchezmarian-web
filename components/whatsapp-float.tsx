@@ -17,7 +17,7 @@ import { OVERLAY_EVENT } from "@/lib/use-scroll-lock"
  *   bordó (cierre «Conversemos», footer, hero de casos).
  * - Tooltip "Hablar por WhatsApp" solo en desktop.
  * - En mobile se eleva cuando la <MobileCtaBar> (barra inferior de /servicios y
- *   /campanas, visible tras el 50% de scroll) está activa, para no superponerse.
+ *   /sala-de-prensa, visible tras el 50% de scroll) está activa, para no superponerse.
  * - Se esconde mientras haya en pantalla una zona marcada con
  *   `data-wa-float-hide` (cierre «Conversemos», formulario de /contacto,
  *   footer): ahí el WhatsApp ya está ofrecido y el botón tapaba el formulario,

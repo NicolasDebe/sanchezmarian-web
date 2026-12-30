@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: "Uso del sitio",
-    body: "Al acceder y usar este sitio web aceptás las presentes condiciones de uso. El sitio es de carácter informativo y está destinado a presentar los servicios de comunicación estratégica ofrecidos por Mariana Sánchez / GB Consulting.",
+    body: "Al acceder y usar este sitio web aceptás las presentes condiciones de uso. El sitio es de carácter informativo y está destinado a presentar los servicios de comunicación estratégica ofrecidos por Marian Sánchez / GB Consulting.",
   },
   {
     title: "Propiedad intelectual",
-    body: "Todo el contenido de este sitio — textos, imágenes, diseño y código — es propiedad de Mariana Sánchez, salvo que se indique lo contrario. Queda prohibida su reproducción total o parcial sin autorización expresa.",
+    body: "Todo el contenido de este sitio — textos, imágenes, diseño y código — es propiedad de Marian Sánchez, salvo que se indique lo contrario. Queda prohibida su reproducción total o parcial sin autorización expresa.",
   },
   {
     title: "Limitación de responsabilidad",

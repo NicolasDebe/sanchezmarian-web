@@ -7,9 +7,9 @@ export default function EditCampanasPage() {
   return (
     <AdminEditPage
       page={CAMPANAS_PAGE}
-      title="Campañas — Textos"
+      title="Sala de prensa — Textos"
       schema={CAMPANAS_SECTIONS}
-      intro="Encabezado, cifras y cierre de la página de campañas. Las campañas en sí se cargan desde «Campañas»."
+      intro="Encabezado, cifras y cierre de la página. Los comunicados se cargan desde «Sala de prensa»."
     />
   )
 }

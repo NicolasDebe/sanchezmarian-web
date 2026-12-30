@@ -141,7 +141,7 @@ export function CampaignsList({
             className="mt-2 font-playfair font-bold"
             style={{ fontSize: "2.25rem", color: "var(--color-negro-bordo)" }}
           >
-            Campañas
+            Sala de prensa
           </h1>
         </div>
         <Link
@@ -304,7 +304,7 @@ export function CampaignsList({
                     >
                       {c.status === "draft" && (
                         <a
-                          href={`/campanas/${c.slug}?preview=true`}
+                          href={`/sala-de-prensa/${c.slug}?preview=true`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-sans text-xs transition-colors hover:bg-[rgba(102,0,31,0.08)]"

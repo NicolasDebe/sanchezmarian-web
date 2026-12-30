@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   content TEXT NOT NULL DEFAULT '',
   -- Claves de BLOG_CATEGORIES (lib/types/blog.ts).
   category TEXT NOT NULL CHECK (category IN (
-    'empresas-lideres', 'prensa', 'instituciones', 'relaciones-publicas'
+    'mi-mirada', 'para-aplicar', 'conexiones-reales'
   )),
   cover_url TEXT,
   cover_alt TEXT,

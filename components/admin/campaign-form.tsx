@@ -285,7 +285,7 @@ export function CampaignForm({ initial }: { initial?: Campaign }) {
             className="font-sans text-sm transition-opacity hover:opacity-70"
             style={{ color: "var(--color-gris-bordo)" }}
           >
-            ← Volver a campañas
+            ← Volver a Sala de prensa
           </Link>
           <h1
             className="mt-3 font-playfair font-bold"
@@ -297,7 +297,7 @@ export function CampaignForm({ initial }: { initial?: Campaign }) {
 
         {isEdit && isDraft && (
           <a
-            href={`/campanas/${initial!.slug}?preview=true`}
+            href={`/sala-de-prensa/${initial!.slug}?preview=true`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-lg border px-4 py-2 font-sans text-sm transition-colors hover:bg-[rgba(102,0,31,0.04)]"
@@ -406,7 +406,7 @@ export function CampaignForm({ initial }: { initial?: Campaign }) {
             {slugEditing ? (
               <div className="flex items-center gap-2">
                 <span className="font-mono text-sm" style={{ color: "rgba(74,48,64,0.5)" }}>
-                  /campanas/
+                  /sala-de-prensa/
                 </span>
                 <input
                   className="admin-input font-mono"
@@ -420,7 +420,7 @@ export function CampaignForm({ initial }: { initial?: Campaign }) {
             ) : (
               <div className="flex items-center gap-3">
                 <span className="font-mono text-sm" style={{ color: "rgba(74,48,64,0.55)" }}>
-                  /campanas/{slug || "…"}
+                  /sala-de-prensa/{slug || "…"}
                 </span>
                 <button
                   type="button"
@@ -491,7 +491,7 @@ export function CampaignForm({ initial }: { initial?: Campaign }) {
         </Section>
 
         {/* ── Sección 2: Vista breve ── */}
-        <Section title="Vista breve" helper="Se muestra en la lista de /campanas.">
+        <Section title="Vista breve" helper="Se muestra en la lista de /sala-de-prensa.">
           <Field
             label="Descripción corta"
             counter={`${description.length}/200`}

@@ -67,8 +67,8 @@ function coverError(url: string | null): string | null {
 }
 
 function revalidateBlog(...slugs: string[]) {
-  revalidatePath("/blog")
-  for (const slug of new Set(slugs)) revalidatePath(`/blog/${slug}`)
+  revalidatePath("/negocios-que-conectan")
+  for (const slug of new Set(slugs)) revalidatePath(`/negocios-que-conectan/${slug}`)
 }
 
 function toRow(data: BlogPostInput, slug: string) {

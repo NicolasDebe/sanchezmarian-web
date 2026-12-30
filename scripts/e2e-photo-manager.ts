@@ -321,7 +321,7 @@ async function main() {
     // ── Test 10: el detalle público refleja el orden ──
     console.log("\n[Página pública refleja el orden]")
     const orderNow = await dbOrder(campaignId)
-    const detail = await fetch(`${URL_BASE}/campanas/${TEST_SLUG}`)
+    const detail = await fetch(`${URL_BASE}/sala-de-prensa/${TEST_SLUG}`)
     const detailHtml = await detail.text()
     check("detalle público responde 200", detail.ok, `→ ${detail.status}`)
     const positions = orderNow.map((name) => detailHtml.indexOf(name))

@@ -41,18 +41,18 @@ export const SEO_SECTIONS: SectionDef[] = [
   },
   {
     section: "mis_valores",
-    title: "Mis valores",
+    title: "Detrás de la estrategia",
     fields: seoFields(
-      "Mis valores — Marian Sánchez",
+      "Detrás de la estrategia — Marian Sánchez",
       "Conocé la historia y los pilares que guían el trabajo de Marian Sánchez: inteligencia, integridad, libertad, compromiso y pasión por la comunicación.",
     ),
   },
   {
     section: "casos_de_exito",
-    title: "Casos de éxito",
+    title: "En los medios",
     fields: seoFields(
-      "Casos de éxito — Marian Sánchez",
-      "56 coberturas en medios nacionales e internacionales. La Nación, Clarín, Infobae, Vatican News, Los Andes y más. Resultados reales para marcas reales.",
+      "En los medios — Marian Sánchez",
+      "+600 coberturas en +110 medios locales, nacionales e internacionales. La Nación, Clarín, Infobae, Vatican News, Los Andes y más. Resultados reales para marcas reales.",
     ),
   },
   {
@@ -65,18 +65,18 @@ export const SEO_SECTIONS: SectionDef[] = [
   },
   {
     section: "campanas",
-    title: "Campañas",
+    title: "Sala de prensa",
     fields: seoFields(
-      "Campañas — Marian Sánchez",
-      "Comunicados, lanzamientos y acciones de prensa gestionadas para empresas, instituciones y referentes que confían en nuestro trabajo.",
+      "Sala de prensa — Marian Sánchez",
+      "Comunicados, lanzamientos y convocatorias de las marcas e instituciones que acompaño. Si sos periodista, acá encontrás material y voceros.",
     ),
   },
   {
     section: "blog",
-    title: "Blog",
+    title: "Negocios que conectan",
     fields: seoFields(
-      "Blog — Marian Sánchez",
-      "Artículos y análisis sobre comunicación estratégica, prensa, vocería ejecutiva y reputación para empresas, líderes e instituciones.",
+      "Negocios que conectan — Blog de Marian Sánchez",
+      "Mi mirada sobre comunicación, con ideas prácticas para que tu negocio se haga conocer, gane confianza y crezca.",
     ),
   },
   {

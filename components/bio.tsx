@@ -176,7 +176,7 @@ export function Bio({
 
             <motion.div variants={fadeUp}>
               <Link
-                href="/mis-valores"
+                href="/detras-de-la-estrategia"
                 className="group inline-flex items-center gap-2.5 font-sans font-semibold text-bordo border border-bordo/40 px-5 py-2.5 rounded-full w-fit hover:bg-bordo hover:text-hueso hover:border-bordo transition-all duration-300"
                 {...fsStyle(scales?.["bio.link_text"], { fontSize: "var(--fs-caption)" }, "bio.link_text")}
               >

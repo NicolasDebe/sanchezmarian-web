@@ -4,7 +4,7 @@ import { motion, useScroll, useSpring, useReducedMotion } from "motion/react"
 
 /**
  * Barra de progreso de scroll (3px, dorado) fija arriba de todo. Para páginas
- * largas (/casos-de-exito). El avance se suaviza con un spring; bajo
+ * largas (/en-los-medios). El avance se suaviza con un spring; bajo
  * prefers-reduced-motion sigue el progreso sin lag.
  */
 export function ScrollProgress() {

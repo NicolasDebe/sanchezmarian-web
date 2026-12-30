@@ -16,18 +16,16 @@
  */
 
 import { useScrollLock, announceOverlay } from "@/lib/use-scroll-lock"
+import { NAV_ITEMS } from "@/lib/constants"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { ArrowUpRight, Search, X } from "lucide-react"
+import type { SearchDoc, SearchKind } from "@/lib/search"
 import {
   KIND_LABELS,
   KIND_ORDER,
-  type SearchDoc,
-  type SearchKind,
-} from "@/lib/search"
-import {
   MIN_QUERY_LENGTH,
   countResults,
   highlightParts,
@@ -76,12 +74,7 @@ export function prefetchSearchIndex() {
 
 /** Atajos del estado vacío: adónde va la gente cuando no sabe qué buscar. */
 const SHORTCUTS: { label: string; href: string }[] = [
-  { label: "Campañas", href: "/campanas" },
-  { label: "Blog", href: "/blog" },
-  { label: "Casos de éxito", href: "/casos-de-exito" },
-  { label: "Servicios", href: "/servicios" },
-  { label: "Mis valores", href: "/mis-valores" },
-  { label: "Reseñas", href: "/resenas" },
+  ...NAV_ITEMS.map(({ label, href }) => ({ label, href })),
   { label: "Contacto", href: "/contacto" },
 ]
 
@@ -184,7 +177,7 @@ function ResultRow({
   }
 
   // Las gacetillas apuntan al medio: enlace externo de verdad, en pestaña
-  // nueva, igual que las tarjetas de /casos-de-exito.
+  // nueva, igual que las tarjetas de /en-los-medios.
   if (doc.external) {
     return (
       <a
@@ -427,7 +420,7 @@ function SearchDialog({
             // el handler, y no en un efecto sobre `query`.
             setActiveIndex(0)
           }}
-          placeholder="Buscar campañas, gacetillas, servicios…"
+          placeholder="Buscar comunicados, notas, servicios…"
           className="font-sans min-w-0 flex-1 bg-transparent outline-none"
           style={{
             fontSize: "var(--fs-body)",

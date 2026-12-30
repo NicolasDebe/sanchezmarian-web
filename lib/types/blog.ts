@@ -8,15 +8,14 @@
 import { htmlToPlainText } from "@/lib/rich-text"
 
 /**
- * Categorías del Paso 27. En la base se guarda la clave; el rótulo se puede
+ * Categorías de los artículos. En la base se guarda la clave; el rótulo se puede
  * cambiar acá sin tocar la tabla. Sumar o quitar una SÍ exige actualizar el
  * CHECK de supabase/migrations/20261207_blog_posts.sql.
  */
 export const BLOG_CATEGORIES = [
-  { key: "empresas-lideres", label: "Empresas y Líderes" },
-  { key: "prensa", label: "Prensa" },
-  { key: "instituciones", label: "Instituciones" },
-  { key: "relaciones-publicas", label: "Relaciones Públicas" },
+  { key: "mi-mirada", label: "Mi mirada" },
+  { key: "para-aplicar", label: "Para aplicar" },
+  { key: "conexiones-reales", label: "Conexiones reales" },
 ] as const
 
 export type BlogCategory = (typeof BLOG_CATEGORIES)[number]["key"]

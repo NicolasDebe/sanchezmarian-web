@@ -12,7 +12,7 @@ import { buildMetadata, SITE_URL } from "@/lib/seo"
 export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata("campanas", `${SITE_URL}/campanas`)
+  return buildMetadata("campanas", `${SITE_URL}/sala-de-prensa`)
 }
 
 export default async function CampanasPage() {

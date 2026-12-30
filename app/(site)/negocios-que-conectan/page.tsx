@@ -10,9 +10,7 @@ import { buildMetadata, SITE_URL } from "@/lib/seo"
 export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
-  const url = `${SITE_URL}/blog`
-  // Canonical propio: sin esto hereda el del layout raíz, que apunta al home.
-  return { ...(await buildMetadata("blog", url)), alternates: { canonical: url } }
+  return buildMetadata("blog", `${SITE_URL}/negocios-que-conectan`)
 }
 
 export default async function BlogPage() {

@@ -70,6 +70,8 @@ export async function getOgDefaults() {
  * - title/description: de la sección SEO de la página (siempre presentes).
  * - imagen al compartir: og_image de la página si está; si no, la global.
  * - emite openGraph + twitter (summary_large_image) con URL de imagen ABSOLUTA.
+ * - `url` es también la dirección canónica: sin esto cada página hereda la del
+ *   layout raíz (el home) y Google la toma por un duplicado.
  */
 export async function buildMetadata(
   seoSection: string,
@@ -86,6 +88,7 @@ export async function buildMetadata(
   return {
     title: c.title,
     description: c.description,
+    ...(url ? { alternates: { canonical: url } } : {}),
     openGraph: {
       title: c.title,
       description: c.description,

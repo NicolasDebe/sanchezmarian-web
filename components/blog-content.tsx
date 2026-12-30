@@ -58,6 +58,18 @@ function BlogHero({ content: c, scales }: { content: SectionContent; scales?: Fi
             style={{ fontSize: "var(--fs-body-lg)", color: "var(--color-gris-bordo)", lineHeight: "var(--lh-relaxed)", maxWidth: 620, marginTop: 20 }}
           />
         </motion.div>
+
+        {c.intro?.trim() ? (
+          <motion.div {...satellite(0.2)} className="mt-8 max-w-[720px] border-t border-dorado/40 pt-8">
+            <RichText
+              html={c.intro}
+              className="rich-inline font-sans"
+              scale={scales?.["hero.intro"]}
+              fkey="hero.intro"
+              style={{ fontSize: "var(--fs-body)", color: "var(--color-gris-bordo)", lineHeight: "var(--lh-relaxed)" }}
+            />
+          </motion.div>
+        ) : null}
       </div>
     </section>
   )
@@ -67,7 +79,7 @@ function PostCard({ post, priority }: { post: BlogCardData; priority: boolean })
   return (
     <motion.li variants={fadeUp} className="h-full">
       <Link
-        href={`/blog/${post.slug}`}
+        href={`/negocios-que-conectan/${post.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-bordo/6 bg-hueso transition-transform duration-500 hover:-translate-y-1 hover:border-bordo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo"
       >
         {post.cover_url && (
@@ -144,6 +156,15 @@ export function BlogContent({
         <div className="mx-auto max-w-7xl" style={{ padding: "0 clamp(20px, 5vw, 64px)" }}>
           {posts.length === 0 ? (
             <div className="mx-auto max-w-xl text-center">
+              {/* Con artículos publicados, las categorías son los filtros de abajo. */}
+              <ul
+                className="mb-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono uppercase text-bordo"
+                style={{ fontSize: "var(--fs-eyebrow)", letterSpacing: "0.12em" }}
+              >
+                {BLOG_CATEGORIES.map((c) => (
+                  <li key={c.key}>{c.label}</li>
+                ))}
+              </ul>
               <span aria-hidden className="mx-auto mb-6 block h-px w-10 bg-dorado" />
               <h2 className="font-playfair text-negro-bordo" style={{ fontSize: "var(--fs-h3)", fontWeight: 600 }}>
                 {content.empty.title}

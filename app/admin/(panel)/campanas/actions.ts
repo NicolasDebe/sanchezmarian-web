@@ -181,8 +181,8 @@ export async function createCampaign(
         }
     }
 
-    revalidatePath("/campanas")
-    revalidatePath(`/campanas/${slug}`)
+    revalidatePath("/sala-de-prensa")
+    revalidatePath(`/sala-de-prensa/${slug}`)
     return { success: true, slug }
   } catch {
     return { success: false, error: "Ocurrió un error al guardar. Intentá de nuevo." }
@@ -257,9 +257,9 @@ export async function updateCampaign(
 
     if (error) return { success: false, error: "No se pudo guardar. Intentá de nuevo." }
 
-    revalidatePath("/campanas")
-    revalidatePath(`/campanas/${current.slug}`)
-    if (slug !== current.slug) revalidatePath(`/campanas/${slug}`)
+    revalidatePath("/sala-de-prensa")
+    revalidatePath(`/sala-de-prensa/${current.slug}`)
+    if (slug !== current.slug) revalidatePath(`/sala-de-prensa/${slug}`)
     return { success: true, slug }
   } catch {
     return { success: false, error: "Ocurrió un error al guardar. Intentá de nuevo." }
@@ -305,8 +305,8 @@ export async function deleteCampaign(id: string): Promise<ActionResult> {
     const { error } = await admin.from("campaigns").delete().eq("id", id)
     if (error) return { success: false, error: "No se pudo eliminar. Intentá de nuevo." }
 
-    revalidatePath("/campanas")
-    revalidatePath(`/campanas/${campaign.slug}`)
+    revalidatePath("/sala-de-prensa")
+    revalidatePath(`/sala-de-prensa/${campaign.slug}`)
     return { success: true }
   } catch {
     return { success: false, error: "Ocurrió un error al eliminar. Intentá de nuevo." }
@@ -377,7 +377,7 @@ export async function uploadCampaignImage(
       return { success: false, error: "No se pudo registrar la foto. Intentá de nuevo." }
     }
 
-    revalidatePath("/campanas")
+    revalidatePath("/sala-de-prensa")
     return { success: true, url, path, id: row.id as string }
   } catch {
     return { success: false, error: "Ocurrió un error al subir la foto. Intentá de nuevo." }
@@ -419,7 +419,7 @@ export async function deleteCampaignImage(imageId: string): Promise<ActionResult
       }
     }
 
-    revalidatePath("/campanas")
+    revalidatePath("/sala-de-prensa")
     return { success: true }
   } catch {
     return { success: false, error: "Ocurrió un error al eliminar la foto. Intentá de nuevo." }
@@ -493,8 +493,8 @@ export async function reorderImages(
     const { error } = await admin.from("campaign_images").upsert(upserts)
     if (error) return { success: false, error: "No se pudo guardar el orden. Intentá de nuevo." }
 
-    revalidatePath("/campanas")
-    revalidatePath(`/campanas/${campaign.slug}`)
+    revalidatePath("/sala-de-prensa")
+    revalidatePath(`/sala-de-prensa/${campaign.slug}`)
     return { success: true }
   } catch {
     return { success: false, error: "Ocurrió un error al reordenar. Intentá de nuevo." }

@@ -15,6 +15,19 @@
 
 import type { SearchDoc, SearchKind } from "@/lib/search"
 
+// Viven acá y no en lib/search.ts porque los usa el panel (browser), y ese
+// módulo arrastra las lecturas de Supabase y los textos de todas las páginas.
+export const KIND_LABELS: Record<SearchKind, string> = {
+  campana: "Sala de prensa",
+  articulo: "Negocios que conectan",
+  gacetilla: "Gacetillas",
+  resena: "Reseñas",
+  pagina: "Páginas",
+}
+
+/** Orden en que se muestran los grupos de resultados. */
+export const KIND_ORDER: SearchKind[] = ["campana", "articulo", "gacetilla", "resena", "pagina"]
+
 /** minúsculas, sin acentos, puntuación colapsada a espacios. */
 export function normalizeSearchText(text: string): string {
   return (text ?? "")

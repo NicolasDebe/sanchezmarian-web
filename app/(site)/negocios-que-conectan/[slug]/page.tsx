@@ -21,10 +21,10 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = await getPublishedPost(slug)
-  if (!post) return { title: "Blog — Marian Sánchez", robots: { index: false } }
+  if (!post) return { title: "Negocios que conectan — Blog de Marian Sánchez", robots: { index: false } }
 
   const g = await getOgDefaults()
-  const url = `${SITE_URL}/blog/${post.slug}`
+  const url = `${SITE_URL}/negocios-que-conectan/${post.slug}`
   const image = ogImageUrl(post.cover_url || g.og_default_image)
   const title = `${post.title} — Marian Sánchez`
   const handle = g.twitter_handle?.trim()
@@ -96,7 +96,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       >
         <div className="mx-auto max-w-3xl">
           <Link
-            href="/blog"
+            href="/negocios-que-conectan"
             className="inline-flex items-center gap-2 font-sans text-gris-bordo transition-opacity hover:opacity-70"
             style={{ fontSize: "var(--fs-caption)" }}
           >

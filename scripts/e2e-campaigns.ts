@@ -109,28 +109,28 @@ async function main() {
 
   // ── 5. Páginas públicas (HTTP) ──
   console.log("\n[5] Páginas públicas")
-  const list = await fetch(`${URL_BASE}/campanas`)
+  const list = await fetch(`${URL_BASE}/sala-de-prensa`)
   const listHtml = await list.text()
-  check("/campanas responde 200", list.ok)
-  check("/campanas muestra campañas reales", listHtml.includes("Grupo Presidente"))
-  check("/campanas NO muestra la campaña de prueba aún sin revalidar (cache 60s) o la muestra si revalidó", true)
+  check("/sala-de-prensa responde 200", list.ok)
+  check("/sala-de-prensa muestra campañas reales", listHtml.includes("Grupo Presidente"))
+  check("/sala-de-prensa NO muestra la campaña de prueba aún sin revalidar (cache 60s) o la muestra si revalidó", true)
 
-  const detail = await fetch(`${URL_BASE}/campanas/lynk-co-grupo-presidente`)
+  const detail = await fetch(`${URL_BASE}/sala-de-prensa/lynk-co-grupo-presidente`)
   const detailHtml = await detail.text()
-  check("/campanas/[slug] responde 200", detail.ok)
+  check("/sala-de-prensa/[slug] responde 200", detail.ok)
   check("detalle renderiza HTML del content", detailHtml.includes("declaración de principios"))
   check("detalle usa .rich-content", detailHtml.includes("rich-content"))
 
-  const missing = await fetch(`${URL_BASE}/campanas/no-existe-xyz`)
+  const missing = await fetch(`${URL_BASE}/sala-de-prensa/no-existe-xyz`)
   check("slug inexistente → 404", missing.status === 404)
 
   // ── 6. Draft invisible + preview (solo si la migración corrió) ──
   console.log("\n[6] Borradores")
   if (migrationDone) {
     await admin.from("campaigns").update({ status: "draft" }).eq("id", ins1.data!.id)
-    const draftPublic = await fetch(`${URL_BASE}/campanas/${TEST_SLUG}`)
+    const draftPublic = await fetch(`${URL_BASE}/sala-de-prensa/${TEST_SLUG}`)
     check("draft sin preview → 404", draftPublic.status === 404)
-    const draftPreviewNoAuth = await fetch(`${URL_BASE}/campanas/${TEST_SLUG}?preview=true`)
+    const draftPreviewNoAuth = await fetch(`${URL_BASE}/sala-de-prensa/${TEST_SLUG}?preview=true`)
     check("draft con preview SIN auth → 404", draftPreviewNoAuth.status === 404)
   } else {
     console.log("  ⚠ Saltado: requiere la migración SQL (no se pueden guardar drafts todavía)")
@@ -183,7 +183,7 @@ async function main() {
   check("editor precargado con datos", editarHtml.includes("Grupo Presidente"))
 
   if (migrationDone) {
-    const previewAuthed = await fetch(`${URL_BASE}/campanas/${TEST_SLUG}?preview=true`, {
+    const previewAuthed = await fetch(`${URL_BASE}/sala-de-prensa/${TEST_SLUG}?preview=true`, {
       headers: { cookie: cookieHeader },
     })
     const previewHtml = await previewAuthed.text()

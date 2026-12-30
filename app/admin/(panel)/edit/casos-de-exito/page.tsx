@@ -7,9 +7,9 @@ export default function EditCasosPage() {
   return (
     <AdminEditPage
       page="casos_de_exito"
-      title="Casos de éxito"
+      title="En los medios"
       schema={CASOS_SECTIONS}
-      intro="Encabezado, estadísticas, las tres fichas de «Estrategia en acción» y el título del archivo. Las coberturas de cada cliente se cargan desde «Clippings»."
+      intro="Encabezado, cifras y títulos. Las notas de cada cliente, y qué clientes entran en «Lo más reciente», se manejan desde «Clippings»."
     />
   )
 }

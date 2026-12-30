@@ -5,7 +5,7 @@
 import { chromium } from "playwright-core"
 
 const BASE = "http://localhost:3000"
-const PAGES = ["/casos-de-exito", "/campanas", "/blog"]
+const PAGES = ["/en-los-medios", "/sala-de-prensa", "/negocios-que-conectan"]
 const EXPECTED_URL = "https://whatsapp.com/channel/0029Vb8FH5e2kNFqiBaeSZ2k"
 
 async function run() {
@@ -44,7 +44,7 @@ async function run() {
     if (!ok) failed = true
 
     // Screenshot del bloque para inspección visual.
-    if (path === "/casos-de-exito") {
+    if (path === "/en-los-medios") {
       const card = page.locator("a.newsletter-wa-btn").locator("xpath=ancestor::div[contains(@style,'max-width')][1]")
       await card.scrollIntoViewIfNeeded()
       await page.waitForTimeout(600)

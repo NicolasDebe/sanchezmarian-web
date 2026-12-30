@@ -47,7 +47,7 @@ export function BlogList({
             className="mt-2 font-playfair font-bold"
             style={{ fontSize: "2.25rem", color: "var(--color-negro-bordo)" }}
           >
-            Blog
+            Negocios que conectan
           </h1>
         </div>
         {!problem && (
@@ -124,7 +124,7 @@ export function BlogList({
                 </h2>
                 <div className="mt-3 flex flex-wrap items-center gap-1">
                   <a
-                    href={published ? `/blog/${p.slug}` : `/blog/${p.slug}?preview=true`}
+                    href={published ? `/negocios-que-conectan/${p.slug}` : `/negocios-que-conectan/${p.slug}?preview=true`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={ACTION}

@@ -50,10 +50,10 @@ export const SOCIAL_LINKS = {
  */
 export const NAV_ITEMS = [
   { key: "link_servicios", label: "Servicios", href: "/servicios" },
-  { key: "link_valores", label: "Mis valores", href: "/mis-valores" },
-  { key: "link_casos", label: "Casos de éxito", href: "/casos-de-exito" },
-  { key: "link_campanas", label: "Campañas", href: "/campanas" },
-  { key: "link_blog", label: "Blog", href: "/blog" },
+  { key: "link_valores", label: "Detrás de la estrategia", href: "/detras-de-la-estrategia" },
+  { key: "link_casos", label: "En los medios", href: "/en-los-medios" },
+  { key: "link_campanas", label: "Sala de prensa", href: "/sala-de-prensa" },
+  { key: "link_blog", label: "Negocios que conectan", href: "/negocios-que-conectan" },
   { key: "link_resenas", label: "Reseñas", href: "/resenas" },
 ] as const
 

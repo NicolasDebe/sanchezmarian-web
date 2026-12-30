@@ -1,9 +1,9 @@
 /**
- * Esquema de contenido editable de /casos-de-exito.
+ * Esquema de contenido editable de /en-los-medios.
  *
- * Textos del hero, las métricas, las fichas de «Estrategia en acción» y el
- * encabezado del archivo. Los clientes y sus coberturas viven en las tablas
- * `clients` + `clippings` (admin/clippings).
+ * Textos del hero, las cifras y los títulos de «Lo más reciente» y del archivo.
+ * Los clientes y sus coberturas viven en las tablas `clients` + `clippings`
+ * (admin/clippings); qué clientes entran en «Lo más reciente», en lib/recientes.ts.
  */
 import type { SectionDef } from "@/lib/content-schema"
 import { fallbacksForIn, fallbackOfIn } from "@/lib/content-schema"
@@ -15,24 +15,24 @@ export const CASOS_SECTIONS: SectionDef[] = [
     legend:
       "La segunda línea del título (destacada) se muestra en cursiva bordó automáticamente.",
     fields: [
-      { field: "eyebrow", type: "text", label: "Eyebrow (línea superior)", fallback: "Casos de éxito", maxChars: 30, resizable: true },
+      { field: "eyebrow", type: "text", label: "Eyebrow (línea superior)", fallback: "", maxChars: 30, help: "Opcional: si la dejás vacía no se muestra.", resizable: true },
       {
         field: "h1_pre",
         type: "text",
         label: "Título — primera línea",
-        fallback: "El impacto de una buena estrategia",
+        fallback: "En los medios,",
         maxChars: 80,
         // El control de apariencia de este campo gobierna el H1 COMPLETO
         // (primera línea + destacada): las dos son un solo título en pantalla.
         help: "El tamaño y la fuente que elijas acá se aplican a las dos líneas del título.",
         resizable: true,
       },
-      { field: "h1_accent", type: "text", label: "Título — segunda línea (destacada, cursiva)", fallback: "se mide en presencia real.", maxChars: 80 },
+      { field: "h1_accent", type: "text", label: "Título — segunda línea (destacada, cursiva)", fallback: "presencia real.", maxChars: 80 },
       {
         field: "description",
         type: "longtext",
         label: "Descripción",
-        fallback: "Cómo acompañamos a empresas, instituciones y referentes a ordenar su mensaje, instalar agenda y construir reputación verificable en medios locales, nacionales e internacionales.",
+        fallback: "Lo último que se publicó sobre las marcas e instituciones que acompaño.",
         maxChars: 400,
         resizable: true,
       },
@@ -40,37 +40,24 @@ export const CASOS_SECTIONS: SectionDef[] = [
   },
   {
     section: "stats",
-    title: "Stats (estadísticas)",
+    title: "Cifras",
+    legend: "Tres datos que se escriben a mano. Cada uno tiene una parte grande (un número o una palabra) y un texto chico debajo.",
     fields: [
-      { field: "stat_1_number", type: "text", label: "Estadística 1 — Número", fallback: "666", maxChars: 8, resizable: true },
-      { field: "stat_1_label", type: "text", label: "Estadística 1 — Label", fallback: "coberturas verificadas", maxChars: 36, resizable: true },
-      { field: "stat_2_number", type: "text", label: "Estadística 2 — Número", fallback: "118", maxChars: 8, resizable: true },
-      { field: "stat_2_label", type: "text", label: "Estadística 2 — Label", fallback: "medios distintos", maxChars: 36, resizable: true },
-      { field: "stat_3_number", type: "text", label: "Estadística 3 — Número", fallback: "5", maxChars: 8, resizable: true },
-      { field: "stat_3_label", type: "text", label: "Estadística 3 — Label", fallback: "formatos cubiertos", maxChars: 36, resizable: true },
-      { field: "stat_4_number", type: "text", label: "Estadística 4 — Número", fallback: "+12", maxChars: 8, resizable: true },
-      { field: "stat_4_label", type: "text", label: "Estadística 4 — Label", fallback: "empresas, instituciones y referentes acompañados", maxChars: 60, resizable: true },
+      { field: "stat_1_number", type: "text", label: "Dato 1 — Parte grande", fallback: "+600", maxChars: 16, help: "Un número (+600) o una sola palabra.", resizable: true },
+      { field: "stat_1_label", type: "text", label: "Dato 1 — Texto debajo", fallback: "coberturas", maxChars: 36, help: "Opcional.", resizable: true },
+      { field: "stat_2_number", type: "text", label: "Dato 2 — Parte grande", fallback: "+110", maxChars: 16, help: "Un número (+110) o una sola palabra.", resizable: true },
+      { field: "stat_2_label", type: "text", label: "Dato 2 — Texto debajo", fallback: "medios", maxChars: 36, help: "Opcional.", resizable: true },
+      { field: "stat_3_number", type: "text", label: "Dato 3 — Parte grande", fallback: "Multiplataforma", maxChars: 16, help: "Un número o una sola palabra.", resizable: true },
+      { field: "stat_3_label", type: "text", label: "Dato 3 — Texto debajo", fallback: "", maxChars: 36, help: "Opcional.", resizable: true },
     ],
   },
   {
-    section: "estrategia",
-    title: "Estrategia en acción (3 casos)",
-    legend: "Tres fichas Desafío / Estrategia / Impacto, arriba del archivo de coberturas.",
+    section: "recientes",
+    title: "Lo más reciente",
+    legend:
+      "El bloque se arma solo con las últimas notas cargadas en «Clippings». Ahí mismo se activa o desactiva cada cliente.",
     fields: [
-      { field: "eyebrow", type: "text", label: "Eyebrow", fallback: "Estrategia en acción", maxChars: 40, resizable: true },
-      { field: "title", type: "text", label: "Título", fallback: "Experiencias representativas", maxChars: 60, resizable: true },
-      { field: "caso_1_name", type: "text", label: "Caso 01 — Nombre", fallback: "Grupo Presidente (y unidades de negocio)", maxChars: 60, resizable: true, help: "Si coincide con un cliente conocido, se muestra su logo." },
-      { field: "caso_1_desafio", type: "longtext", label: "Caso 01 — Desafío", fallback: "Comunicar de forma articulada hitos corporativos, desarrollos urbanísticos (Oasis, Palmares Valley), encuentros de networking y nuevas unidades como Avanim.", maxChars: 300, resizable: true },
-      { field: "caso_1_estrategia", type: "longtext", label: "Caso 01 — Estrategia", fallback: "Dirección integral de prensa, gestión de voceros ejecutivos y cobertura estratégica de lanzamientos y eventos empresariales.", maxChars: 300, resizable: true },
-      { field: "caso_1_impacto", type: "longtext", label: "Caso 01 — Impacto", fallback: "Presencia continua en medios de negocios y masivos de Mendoza y la región, consolidando su posicionamiento corporativo.", maxChars: 300, resizable: true },
-      { field: "caso_2_name", type: "text", label: "Caso 02 — Nombre", fallback: "Bolsa de Comercio de Mendoza", maxChars: 60, resizable: true, help: "Si coincide con un cliente conocido, se muestra su logo." },
-      { field: "caso_2_desafio", type: "longtext", label: "Caso 02 — Desafío", fallback: "Posicionar a la institución como un actor clave en la agenda financiera, minera y exportadora de la región.", maxChars: 300, resizable: true },
-      { field: "caso_2_estrategia", type: "longtext", label: "Caso 02 — Estrategia", fallback: "Articulación continua con medios económicos, mineros y generalistas, instalación de voceros y cobertura de foros internacionales.", maxChars: 300, resizable: true },
-      { field: "caso_2_impacto", type: "longtext", label: "Caso 02 — Impacto", fallback: "<p>Presencia sostenida en medios provinciales, regionales y nacionales (<em>El Cronista, Ámbito, Los Andes, Diario Río Negro</em>).</p>", maxChars: 300, resizable: true },
-      { field: "caso_3_name", type: "text", label: "Caso 03 — Nombre", fallback: "Colegio Notarial de Mendoza", maxChars: 60, resizable: true, help: "Si coincide con un cliente conocido, se muestra su logo." },
-      { field: "caso_3_desafio", type: "longtext", label: "Caso 03 — Desafío", fallback: "Comunicar novedades normativas y jornadas comunitarias con claridad y cercanía para la ciudadanía.", maxChars: 300, resizable: true },
-      { field: "caso_3_estrategia", type: "longtext", label: "Caso 03 — Estrategia", fallback: "Traducción del lenguaje técnico-jurídico a mensajes de utilidad pública y vocería institucional.", maxChars: 300, resizable: true },
-      { field: "caso_3_impacto", type: "longtext", label: "Caso 03 — Impacto", fallback: "Amplia cobertura en medios líderes de Mendoza.", maxChars: 300, resizable: true },
+      { field: "title", type: "text", label: "Título", fallback: "Lo más reciente", maxChars: 60, resizable: true },
     ],
   },
   {
@@ -78,7 +65,7 @@ export const CASOS_SECTIONS: SectionDef[] = [
     title: "Archivo de coberturas (encabezado)",
     legend: "Encabezado del listado por cliente. Todos los clientes arrancan cerrados.",
     fields: [
-      { field: "title", type: "text", label: "Título", fallback: "Archivo verificable de coberturas", maxChars: 60, resizable: true },
+      { field: "title", type: "text", label: "Título", fallback: "Todas las coberturas, por marca", maxChars: 60, resizable: true },
       { field: "description", type: "text", label: "Bajada", fallback: "Explorá por empresa, institución o referente el registro completo de apariciones en medios gráficos, digitales, radiales y televisivos.", maxChars: 200, resizable: true },
     ],
   },

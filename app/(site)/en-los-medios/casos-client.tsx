@@ -17,8 +17,9 @@ import { HeroWords, heroNextLineDelay, heroSatelliteDelay, useHeroSatellite } fr
 import { MotionLink } from "@/components/ui/motion-link"
 import { RichText } from "@/components/ui/RichText"
 import { TextureOverlay } from "@/components/ui/texture-overlay"
-import { EstrategiaEnAccion } from "@/components/estrategia-en-accion"
+import { LoMasReciente } from "@/components/lo-mas-reciente"
 import { fallbacksFor } from "@/lib/casos-schema"
+import type { RecentNote } from "@/lib/recientes"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
 
 const FORMAT_BORDER: Record<string, string> = {
@@ -522,13 +523,12 @@ function ToggleAllButton({
   )
 }
 
-// ─── Featured card (Bloque 2) ─────────────────────────────────────────────────
-
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export function CasosClient({
   content,
   clientsData,
+  recientes,
   scales,
   newsletter,
 }: {
@@ -537,10 +537,12 @@ export function CasosClient({
   content?: {
     hero?: Record<string, string>
     stats?: Record<string, string>
-    estrategia?: Record<string, string>
+    recientes?: Record<string, string>
     archivo?: Record<string, string>
   }
   clientsData: ClientWithClippings[]
+  /** Las notas de «Lo más reciente», ya elegidas y en orden. */
+  recientes: RecentNote[]
   scales?: FieldScaleMap
 }) {
   const hero = { ...fallbacksFor("hero"), ...content?.hero }
@@ -558,7 +560,7 @@ export function CasosClient({
   const statsContent = { ...fallbacksFor("stats"), ...content?.stats }
   // `idx` viaja con cada stat para armar el data-fkey (stats.stat_N_number/label)
   // que el admin usa para ajustar tamaño y fuente de cada una por separado.
-  const STATS = [1, 2, 3, 4].map((n) => ({
+  const STATS = [1, 2, 3].map((n) => ({
     idx: n,
     n: statsContent[`stat_${n}_number`] ?? "",
     label: statsContent[`stat_${n}_label`] ?? "",
@@ -567,6 +569,7 @@ export function CasosClient({
   // notas) la página se volvía un scroll interminable.
   const [openClients, setOpenClients] = useState<Set<string>>(() => new Set())
   const archivo = { ...fallbacksFor("archivo"), ...content?.archivo }
+  const recientesCopy = { ...fallbacksFor("recientes"), ...content?.recientes }
   const allExpanded = openClients.size === clientsData.length
 
   const handleIndexClick = (slug: string) => {
@@ -607,16 +610,18 @@ export function CasosClient({
         <TextureOverlay texture="paperGrain" opacity={0.25} />
         <div className="relative max-w-7xl mx-auto px-6 lg:px-12">
           <div className="flex flex-col">
-            <motion.p
-              {...satellite(0)}
-              className="font-mono uppercase tracking-[0.22em]"
-              {...fsStyle(scales?.["hero.eyebrow"], {
-                color: "var(--color-bordo)",
-                fontSize: "var(--fs-eyebrow)",
-              }, "hero.eyebrow")}
-            >
-              {hero.eyebrow}
-            </motion.p>
+            {hero.eyebrow?.trim() ? (
+              <motion.p
+                {...satellite(0)}
+                className="font-mono uppercase tracking-[0.22em]"
+                {...fsStyle(scales?.["hero.eyebrow"], {
+                  color: "var(--color-bordo)",
+                  fontSize: "var(--fs-eyebrow)",
+                }, "hero.eyebrow")}
+              >
+                {hero.eyebrow}
+              </motion.p>
+            ) : null}
             <motion.div
               {...satellite(0.05)}
               className="mt-4 mb-4"
@@ -667,7 +672,8 @@ export function CasosClient({
               <motion.div
                 key={s.idx}
                 variants={revealCard}
-                className={i > 0 ? "sm:ml-8 sm:border-l sm:border-dorado/30 sm:pl-8" : ""}
+                // La última ocupa el renglón entero en el celular («Multiplataforma»).
+                className={i > 0 ? "last:col-span-2 sm:ml-8 sm:border-l sm:border-dorado/30 sm:pl-8" : ""}
               >
                 <p
                   className="font-playfair leading-none"
@@ -695,8 +701,8 @@ export function CasosClient({
         </div>
       </section>
 
-      {/* ── BLOQUE 2 — ESTRATEGIA EN ACCIÓN (3 casos) ─────────────────────── */}
-      <EstrategiaEnAccion content={content?.estrategia} scales={scales} />
+      {/* ── BLOQUE 2 — LO MÁS RECIENTE ────────────────────────────────────── */}
+      <LoMasReciente title={recientesCopy.title} notes={recientes} scales={scales} />
 
       {/* ── BLOQUE 3 — HISTORIAL DE APARICIONES ───────────────────────────── */}
       <section className="bg-hueso-oscuro py-14 md:py-[100px]">
@@ -740,7 +746,7 @@ export function CasosClient({
             whileInView="visible"
             viewport={viewportOnce}
             // En el teléfono la fila scrollea de costado (como los filtros de
-            // /campanas): con 13 clientes en varias filas ocupaba media pantalla.
+            // /sala-de-prensa): con 13 clientes en varias filas ocupaba media pantalla.
             className="no-scrollbar -mx-6 mb-8 flex gap-3 overflow-x-auto px-6 pb-1 sm:mx-0 sm:mb-14 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {clientsData.map(({ client }) => (
@@ -789,10 +795,10 @@ export function CasosClient({
               fontWeight: 400,
             }}
           >
-            ¿Querés resultados así{" "}
+            ¿Qué historia tiene{" "}
             <br />
             <em className="italic font-bold" style={{ color: "var(--color-dorado)" }}>
-              para tu marca?
+              tu marca para contar?
             </em>
           </motion.h2>
           <motion.div variants={fadeUp} className="mt-10">

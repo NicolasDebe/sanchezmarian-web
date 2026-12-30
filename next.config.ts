@@ -19,15 +19,18 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
+    // Direcciones anteriores → nuevas (cambio de nombres del 30/12/2026). NO
+    // borrar: son enlaces que ya se compartieron por mail, WhatsApp y prensa.
+    // permanent: true → 308 (redirect permanente, equivalente SEO al 301 y
+    // recomendado por Next porque preserva el método de la request).
+    // `/:path*` abarca la página y todo lo que cuelga de ella: cada comunicado
+    // y cada artículo lleva a su propia dirección nueva, no al listado.
     return [
-      {
-        // /sobre-marian se unificó en /mis-valores (página canónica).
-        // permanent: true → 308 (redirect permanente, equivalente SEO al 301
-        // y recomendado por Next porque preserva el método de la request).
-        source: "/sobre-marian",
-        destination: "/mis-valores",
-        permanent: true,
-      },
+      { source: "/sobre-marian", destination: "/detras-de-la-estrategia", permanent: true },
+      { source: "/mis-valores", destination: "/detras-de-la-estrategia", permanent: true },
+      { source: "/casos-de-exito", destination: "/en-los-medios", permanent: true },
+      { source: "/campanas/:path*", destination: "/sala-de-prensa/:path*", permanent: true },
+      { source: "/blog/:path*", destination: "/negocios-que-conectan/:path*", permanent: true },
     ]
   },
 };

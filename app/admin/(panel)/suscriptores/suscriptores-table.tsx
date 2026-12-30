@@ -113,8 +113,8 @@ export function SuscriptoresTable({
             Sin suscriptores todavía
           </p>
           <p className="mt-2 max-w-md font-sans" style={{ fontSize: 14, color: "var(--color-gris-bordo)", lineHeight: 1.6 }}>
-            Cuando alguien complete el formulario en /campañas o /casos-de-éxito,
-            vas a verlo acá.
+            Cuando alguien complete el formulario de suscripción del sitio, vas a
+            verlo acá.
           </p>
         </div>
       ) : (

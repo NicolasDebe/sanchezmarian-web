@@ -1,4 +1,6 @@
 import { createAdminClient } from "@/lib/supabase"
+import { getRecentClients } from "@/lib/recientes"
+import { RecentClientsPicker } from "@/components/admin/RecentClientsPicker"
 import SortableClientsList, {
   type SortableClient,
 } from "@/components/admin/SortableClientsList"
@@ -23,7 +25,7 @@ export default async function ClippingsListPage() {
       .from("clients")
       .select("id, slug, name, logo_url, clippings(count)")
       .eq("is_active", true)
-      // Mismo orden que /casos-de-exito: order_position ASC, NULLS al final,
+      // Mismo orden que /en-los-medios: order_position ASC, NULLS al final,
       // name ASC como desempate.
       .order("order_position", { ascending: true, nullsFirst: false })
       .order("name", { ascending: true })
@@ -43,6 +45,8 @@ export default async function ClippingsListPage() {
     loadError = true
   }
 
+  const recentClients = await getRecentClients()
+
   return (
     <div className="mx-auto" style={{ maxWidth: 960 }}>
       {/* Header */}
@@ -51,7 +55,7 @@ export default async function ClippingsListPage() {
           className="font-mono uppercase"
           style={{ fontSize: 11, letterSpacing: "0.18em", color: "var(--color-bordo)" }}
         >
-          Casos de éxito
+          En los medios
         </p>
         <h1
           className="mt-2 font-playfair font-bold"
@@ -65,7 +69,7 @@ export default async function ClippingsListPage() {
         >
           Elegí un cliente para ver, agregar o editar sus apariciones en medios.
           Arrastrá desde el ícono <span aria-hidden>≡</span> para reordenar — el
-          orden se refleja en /casos-de-exito.
+          orden se refleja en /en-los-medios.
         </p>
       </div>
 
@@ -92,7 +96,10 @@ export default async function ClippingsListPage() {
           </p>
         </div>
       ) : (
-        <SortableClientsList clients={clients} />
+        <>
+          <RecentClientsPicker clients={clients} initialActive={recentClients} />
+          <SortableClientsList clients={clients} />
+        </>
       )}
     </div>
   )

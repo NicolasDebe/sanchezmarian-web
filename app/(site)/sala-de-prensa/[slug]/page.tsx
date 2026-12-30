@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const campaign = await getCampaignBySlug(slug)
   if (!campaign || campaign.status === "draft") {
-    return { title: "Campaña — Marian Sánchez" }
+    return { title: "Sala de prensa — Marian Sánchez" }
   }
 
   // Primera imagen de la campaña (images viene ordenada por position ASC en
@@ -30,15 +30,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const firstImage = campaign.images?.[0]?.url
   const imageUrl = ogImageUrl(firstImage || g.og_default_image)
   const title = `${campaign.title} — Marian Sánchez`
+  const url = `${SITE_URL}/sala-de-prensa/${campaign.slug}`
 
   return {
     title,
     description: campaign.description,
+    alternates: { canonical: url },
     openGraph: {
       type: "article",
       title,
       description: campaign.description,
-      url: `${SITE_URL}/campanas/${campaign.slug}`,
+      url,
       siteName: g.og_site_name,
       locale: "es_AR",
       images: [{ url: imageUrl, width: 1200, height: 630 }],

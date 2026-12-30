@@ -2,7 +2,7 @@
  * Lecturas del Blog (tabla `blog_posts`). SOLO SERVIDOR.
  *
  * Igual que lib/content.ts y lib/campaigns.ts: NUNCA tiran excepción. Si la
- * tabla todavía no existe o Supabase falla, devuelven vacío y /blog muestra el
+ * tabla todavía no existe o Supabase falla, devuelven vacío y /negocios-que-conectan muestra el
  * estado "Próximamente".
  */
 import { supabase, createAdminClient } from "@/lib/supabase"

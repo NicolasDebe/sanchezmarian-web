@@ -55,6 +55,7 @@ const SCHEMA_IMPORT_TO_PAGE = {
 const EXTRA_FILE_PAGES = {
   "components/newsletter-card.tsx": "global",
   "components/campanas-content.tsx": "campanas",
+  "components/lo-mas-reciente.tsx": "casos_de_exito",
   "components/blog-content.tsx": "blog",
   "components/layout/Navbar.tsx": "global",
 }

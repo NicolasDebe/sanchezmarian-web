@@ -7,9 +7,9 @@ export default function EditBlogPage() {
   return (
     <AdminEditPage
       page={BLOG_PAGE}
-      title="Blog — Textos"
+      title="Negocios que conectan — Textos"
       schema={BLOG_SECTIONS}
-      intro="Nombre y bajada de la página del blog. Los artículos se cargan desde «Blog»."
+      intro="Nombre, bajada y presentación de la página. Los artículos se cargan desde «Negocios que conectan»."
     />
   )
 }

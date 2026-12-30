@@ -1,5 +1,5 @@
 /**
- * Esquema de contenido editable de /mis-valores.
+ * Esquema de contenido editable de /detras-de-la-estrategia.
  * Fuente única de verdad: sitio público (fallback), seed y editor admin.
  */
 import type { SectionDef } from "@/lib/content-schema"
@@ -12,7 +12,7 @@ export const MIS_VALORES_SECTIONS: SectionDef[] = [
     legend:
       "El título tiene dos líneas: la segunda (destacada) se muestra grande y en cursiva automáticamente.",
     fields: [
-      { field: "eyebrow", type: "text", label: "Eyebrow (línea superior)", fallback: "Mis valores", maxChars: 30, resizable: true },
+      { field: "eyebrow", type: "text", label: "Eyebrow (línea superior)", fallback: "", maxChars: 30, help: "Opcional: si la dejás vacía no se muestra.", resizable: true },
       {
         field: "h1_pre",
         type: "text",
@@ -22,7 +22,16 @@ export const MIS_VALORES_SECTIONS: SectionDef[] = [
         help: "El tamaño y la fuente que elijas acá se aplican a las dos líneas del título.",
         resizable: true,
       },
-      { field: "h1_accent", type: "text", label: "Título — segunda línea (destacada, cursiva)", fallback: "mi historia", maxChars: 60 },
+      { field: "h1_accent", type: "text", label: "Título — segunda línea (destacada, cursiva)", fallback: "mi historia.", maxChars: 60 },
+      {
+        field: "description",
+        type: "longtext",
+        label: "Bajada",
+        fallback: "Casi siempre estoy detrás de escena. Acá te cuento quién soy y cómo trabajo.",
+        maxChars: 160,
+        help: "Una o dos frases cortas: va sobre la foto, debajo del título.",
+        resizable: true,
+      },
     ],
   },
   {
@@ -109,7 +118,7 @@ export const MIS_VALORES_SECTIONS: SectionDef[] = [
         maxChars: 800,
         resizable: true,
       },
-      { field: "button_text", type: "text", label: "Texto del botón", fallback: "Conversemos →", maxChars: 40, resizable: true },
+      { field: "button_text", type: "text", label: "Texto del botón", fallback: "¿Trabajamos juntos? Conversemos", maxChars: 40, resizable: true },
     ],
   },
 ]

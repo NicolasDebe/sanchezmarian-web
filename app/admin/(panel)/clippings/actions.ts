@@ -10,6 +10,7 @@ import {
   type ClippingScope,
   type ClippingFormat,
 } from "@/lib/clippings"
+import { RECENT_CLIENTS_ROW, serializeRecentClients } from "@/lib/recientes"
 import {
   audioFileError,
   safeAudioName,
@@ -165,7 +166,7 @@ export async function createClipping(data: ClippingInput): Promise<ClippingResul
     return { success: false, error: `Ocurrió un error al guardar: ${msg}` }
   }
 
-  revalidatePath("/casos-de-exito")
+  revalidatePath("/en-los-medios")
   return { success: true }
 }
 
@@ -212,7 +213,7 @@ export async function updateClipping(
     return { success: false, error: `Ocurrió un error al guardar: ${msg}` }
   }
 
-  revalidatePath("/casos-de-exito")
+  revalidatePath("/en-los-medios")
   return { success: true }
 }
 
@@ -262,8 +263,38 @@ export async function reorderClients(orderedIds: string[]): Promise<ClippingResu
     return { success: false, error: `Ocurrió un error al guardar: ${msg}` }
   }
 
-  revalidatePath("/casos-de-exito")
+  revalidatePath("/en-los-medios")
   revalidatePath("/admin/clippings")
+  return { success: true }
+}
+
+/** Guarda qué clientes participan de «Lo más reciente» (lib/recientes.ts). */
+export async function saveRecentClients(slugs: string[]): Promise<ClippingResult> {
+  const user = await requireUser()
+  if (!user) return { success: false, error: "Tu sesión expiró. Volvé a iniciar sesión." }
+
+  try {
+    const admin = createAdminClient()
+    const { data: clients, error: readError } = await admin.from("clients").select("slug")
+    if (readError || !clients) return { success: false, error: "No se pudo guardar. Intentá de nuevo." }
+
+    const valid = clients.map((c) => c.slug as string).filter((slug) => slugs.includes(slug))
+    const { error } = await admin.from("content_blocks").upsert(
+      {
+        ...RECENT_CLIENTS_ROW,
+        value: serializeRecentClients(valid),
+        field_type: "text",
+        updated_by: user.id,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "page,section,field" },
+    )
+    if (error) return { success: false, error: "No se pudo guardar. Intentá de nuevo." }
+  } catch {
+    return { success: false, error: "Ocurrió un error al guardar. Intentá de nuevo." }
+  }
+
+  revalidatePath("/en-los-medios")
   return { success: true }
 }
 
@@ -279,7 +310,7 @@ export async function deleteClipping(id: string): Promise<ClippingResult> {
     return { success: false, error: "Ocurrió un error al eliminar. Intentá de nuevo." }
   }
 
-  revalidatePath("/casos-de-exito")
+  revalidatePath("/en-los-medios")
   return { success: true }
 }
 
@@ -364,7 +395,7 @@ export async function uploadClippingAudio(
           error: "Audio subido, pero no se pudo asociar al clipping.",
         }
       }
-      revalidatePath("/casos-de-exito")
+      revalidatePath("/en-los-medios")
     }
 
     return { success: true, url: publicUrl, path }
@@ -407,7 +438,7 @@ export async function removeClippingAudio(
         console.error("[removeClippingAudio] update error:", updateErr)
         return { success: false, error: "No se pudo eliminar el audio." }
       }
-      revalidatePath("/casos-de-exito")
+      revalidatePath("/en-los-medios")
     }
 
     return { success: true }
@@ -479,7 +510,7 @@ export async function uploadClippingImage(
           error: "Imagen subida, pero no se pudo asociar al clipping.",
         }
       }
-      revalidatePath("/casos-de-exito")
+      revalidatePath("/en-los-medios")
     }
 
     return { success: true, url: publicUrl, path }
@@ -522,7 +553,7 @@ export async function removeClippingImage(
         console.error("[removeClippingImage] update error:", updateErr)
         return { success: false, error: "No se pudo eliminar la imagen." }
       }
-      revalidatePath("/casos-de-exito")
+      revalidatePath("/en-los-medios")
     }
 
     return { success: true }
@@ -559,6 +590,6 @@ export async function updateAudioDuration(
     return { success: false, error: "Ocurrió un error al guardar la duración." }
   }
 
-  revalidatePath("/casos-de-exito")
+  revalidatePath("/en-los-medios")
   return { success: true }
 }

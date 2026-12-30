@@ -1,5 +1,5 @@
 /**
- * Agrupado de campañas por cliente, para los chips de filtro de /campanas.
+ * Agrupado de campañas por cliente, para los chips de filtro de /sala-de-prensa.
  *
  * El cliente de una campaña es su columna `brand` (TEXT libre, con naming
  * inconsistente entre campañas: "QuienVino" vs "QuienVino App"). El nombre

@@ -19,10 +19,12 @@ import { useScrollLock, announceOverlay } from "@/lib/use-scroll-lock"
  * scrollear ni entre páginas).
  *
  *  · Escritorio (≥1280px): logo | links centrados | buscar + «Conversemos».
- *    El contenedor llega a 1440px (antes 1280: en pantallas grandes todo se
- *    amontonaba al centro y el logo quedaba pegado a «Servicios»). Los íconos
- *    de Instagram/LinkedIn salieron del nav: están en el menú, la bio, el
- *    cierre y el footer.
+ *    Los seis nombres ocupan ~750px y van siempre en una línea: cuando falta
+ *    lugar, lo que se achica es el logo. Por eso el contenedor es más ancho que
+ *    el del contenido, y el logo grande, el aire entre links y la palabra
+ *    «Buscar» aparecen recién en pantallas grandes (106rem ≈ 1700px; en rem
+ *    para que le gane a los cortes de Tailwind). Los íconos de Instagram y
+ *    LinkedIn salieron del nav: están en el menú, la bio, el cierre y el footer.
  *  · Tablet (768–1279px): logo | «Conversemos» + lupa + menú.
  *  · Celular (<768px): logo | menú. La búsqueda vive dentro del menú.
  *
@@ -32,7 +34,7 @@ import { useScrollLock, announceOverlay } from "@/lib/use-scroll-lock"
  */
 
 /** Alto del logo por ancho de pantalla (lo lee <Logo> vía CSS). */
-const LOGO_H = "[--nav-logo-h:28px] md:[--nav-logo-h:32px] 2xl:[--nav-logo-h:36px]"
+const LOGO_H = "[--nav-logo-h:28px] md:[--nav-logo-h:32px] min-[106rem]:[--nav-logo-h:36px]"
 
 type NavLink = { label: string; href: string; fkey?: string }
 
@@ -144,20 +146,20 @@ export function Navbar({
     >
       <nav
         aria-label="Principal"
-        className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-10 2xl:px-14"
+        className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-10 xl:px-8 min-[106rem]:max-w-[1600px] min-[106rem]:px-14"
       >
         <Logo variant="negative" height="var(--nav-logo-h)" priority className="shrink-0" />
 
         {/* Links (escritorio). Área de clic generosa (px-3 py-2) en vez de
             separar con gap: mismos espacios a la vista, más fácil de acertar. */}
-        <ul className="hidden flex-1 items-center justify-center xl:flex 2xl:gap-2">
+        <ul className="hidden flex-1 items-center justify-center xl:flex min-[106rem]:gap-2">
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "relative block whitespace-nowrap rounded-full px-3 py-2 font-sans text-[length:calc(14px*var(--text-scale))] font-medium tracking-wide transition-colors",
+                  "relative block whitespace-nowrap rounded-full px-3 py-2 font-sans text-[length:calc(14px*var(--text-scale))] font-medium transition-colors",
                   "after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-px after:origin-left after:bg-dorado after:transition-transform after:duration-300",
                   isActive(link.href)
                     ? "text-hueso after:scale-x-100"
@@ -174,7 +176,7 @@ export function Navbar({
         <div className="flex shrink-0 items-center gap-2 md:gap-3">
           {/* Buscador (tablet y escritorio). Control propio con borde y fondo
               para que se lea como acción; la palabra «Buscar» aparece cuando
-              sobra lugar (2xl). Atajo: Ctrl/Cmd + K. */}
+              sobra lugar. Atajo: Ctrl/Cmd + K. */}
           <button
             ref={searchButtonRef}
             type="button"
@@ -186,10 +188,10 @@ export function Navbar({
             onFocus={prefetchSearchIndex}
             aria-label="Buscar en el sitio"
             title="Buscar (Ctrl + K)"
-            className="hidden h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-hueso/30 bg-hueso/10 px-2.5 text-hueso transition-colors duration-200 hover:border-dorado hover:bg-hueso/20 md:inline-flex 2xl:px-4"
+            className="hidden h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-hueso/30 bg-hueso/10 px-2.5 text-hueso transition-colors duration-200 hover:border-dorado hover:bg-hueso/20 md:inline-flex min-[106rem]:px-4"
           >
             <Search size={17} strokeWidth={2} className="shrink-0" />
-            <span className="hidden font-sans text-[length:var(--fs-caption)] 2xl:inline">Buscar</span>
+            <span className="hidden font-sans text-[length:var(--fs-caption)] min-[106rem]:inline">Buscar</span>
           </button>
 
           {/* CTA (tablet y escritorio). En el celular no entra junto al logo:
@@ -377,7 +379,9 @@ function MobileMenu({
                       )}
                       {...fsStyle(
                         link.fkey ? scales?.[link.fkey] : undefined,
-                        { fontSize: "calc(clamp(25px, 7vw, 32px) * var(--text-scale))" },
+                        // Del ancho del renglón (sin número, flecha ni márgenes) sale el
+                        // tamaño para que «Negocios que conectan» entre en una línea.
+                        { fontSize: "calc(clamp(19px, (100vw - 124px) / 10.4, 32px) * var(--text-scale))" },
                         link.fkey,
                       )}
                     >

@@ -215,7 +215,7 @@ export function BlogForm({ initial }: { initial?: BlogPost }) {
             className="font-sans text-sm transition-opacity hover:opacity-70"
             style={{ color: "var(--color-gris-bordo)" }}
           >
-            ← Volver al blog
+            ← Volver a Negocios que conectan
           </Link>
           <h1
             className="mt-3 font-playfair font-bold"
@@ -226,7 +226,7 @@ export function BlogForm({ initial }: { initial?: BlogPost }) {
         </div>
         {isEdit && (
           <a
-            href={isPublished ? `/blog/${initial!.slug}` : `/blog/${initial!.slug}?preview=true`}
+            href={isPublished ? `/negocios-que-conectan/${initial!.slug}` : `/negocios-que-conectan/${initial!.slug}?preview=true`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-lg border px-4 py-2 font-sans text-sm transition-colors hover:bg-[rgba(102,0,31,0.04)]"
@@ -255,7 +255,7 @@ export function BlogForm({ initial }: { initial?: BlogPost }) {
         <Field label="Dirección del artículo" error={errors.slug}>
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm" style={{ color: "rgba(74,48,64,0.5)" }}>
-              /blog/
+              /negocios-que-conectan/
             </span>
             <input
               className="admin-input font-mono"
@@ -320,7 +320,7 @@ export function BlogForm({ initial }: { initial?: BlogPost }) {
         <Field
           label="Bajada"
           counter={`${excerpt.length}/${BLOG_LIMITS.excerptMax}`}
-          help="Una o dos frases. Se ven en la lista del blog, en Google y al compartir."
+          help="Una o dos frases. Se ven en la lista de artículos, en Google y al compartir."
           error={errors.excerpt}
         >
           <textarea

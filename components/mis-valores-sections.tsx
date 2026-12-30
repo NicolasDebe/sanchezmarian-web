@@ -60,19 +60,21 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
       >
         <div>
 
-          <motion.p
-            {...satellite(0)}
-            {...fsStyle(scales?.["hero.eyebrow"], {
-              fontFamily: "var(--font-dm-mono), monospace",
-              fontSize: "var(--fs-eyebrow)",
-              letterSpacing: ".15em",
-              textTransform: "uppercase",
-              color: "rgba(254,252,239,0.8)",
-              marginBottom: "14px",
-            }, "hero.eyebrow")}
-          >
-            {c.eyebrow}
-          </motion.p>
+          {c.eyebrow?.trim() ? (
+            <motion.p
+              {...satellite(0)}
+              {...fsStyle(scales?.["hero.eyebrow"], {
+                fontFamily: "var(--font-dm-mono), monospace",
+                fontSize: "var(--fs-eyebrow)",
+                letterSpacing: ".15em",
+                textTransform: "uppercase",
+                color: "rgba(254,252,239,0.8)",
+                marginBottom: "14px",
+              }, "hero.eyebrow")}
+            >
+              {c.eyebrow}
+            </motion.p>
+          ) : null}
 
           <h1
             aria-label={`${c.h1_pre} ${c.h1_accent}`}
@@ -98,6 +100,23 @@ function HeroEditorial({ c, scales }: { c: Record<string, string>; scales?: Fiel
               style={{ display: "block", fontSize: "calc(clamp(2rem, 5vw, 4rem) * var(--text-scale))", fontStyle: "italic", lineHeight: "var(--lh-tight)" }}
             />
           </h1>
+
+          <motion.div {...satellite(0.1)}>
+            <RichText
+              html={c.description}
+              className="rich-inline font-sans"
+              scale={scales?.["hero.description"]}
+              fkey="hero.description"
+              style={{
+                fontSize: "var(--fs-body-lg)",
+                lineHeight: "var(--lh-base)",
+                color: "rgba(254,252,239,0.92)",
+                maxWidth: 440,
+                marginTop: 14,
+                textShadow: "0 1px 18px rgba(0,0,0,0.35)",
+              }}
+            />
+          </motion.div>
 
         </div>
       </div>
@@ -257,7 +276,7 @@ function CierreSection({ c, scales }: { c: Record<string, string>; scales?: Fiel
           />
           <Link
             href="/#contacto"
-            className="group inline-flex items-center gap-2 bg-bordo text-hueso font-sans font-semibold px-8 py-4 rounded-full hover:bg-bordo-claro active:scale-[0.98] transition-all"
+            className="group inline-flex items-center gap-2 bg-bordo text-hueso font-sans font-semibold px-4.5 sm:px-8 py-4 rounded-full hover:bg-bordo-claro active:scale-[0.98] transition-all"
             {...fsStyle(scales?.["cierre.button_text"], { fontSize: "var(--fs-body)" }, "cierre.button_text")}
           >
             {/* La flecha escrita a mano en el texto («Conversemos →») se

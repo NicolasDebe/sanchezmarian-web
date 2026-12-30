@@ -1,5 +1,5 @@
 /**
- * Esquema de contenido editable de /campanas (textos de la página; las campañas
+ * Esquema de contenido editable de /sala-de-prensa (textos de la página; las campañas
  * en sí se cargan desde el CRUD de /admin/campanas).
  * Fuente única de verdad: sitio público (fallback) y editor admin.
  */
@@ -11,14 +11,24 @@ export const CAMPANAS_SECTIONS: SectionDef[] = [
   {
     section: "hero",
     title: "Encabezado",
+    legend: "La segunda línea del título (destacada) se muestra en cursiva bordó automáticamente.",
     fields: [
-      { field: "eyebrow", type: "text", label: "Eyebrow (línea superior)", fallback: "Campañas", maxChars: 30, resizable: true },
-      { field: "h1", type: "text", label: "Título principal", fallback: "Estrategias en acción.", maxChars: 50, resizable: true },
+      { field: "eyebrow", type: "text", label: "Eyebrow (línea superior)", fallback: "", maxChars: 30, help: "Opcional: si la dejás vacía no se muestra.", resizable: true },
+      {
+        field: "h1_pre",
+        type: "text",
+        label: "Título — primera línea",
+        fallback: "Sala de prensa,",
+        maxChars: 50,
+        help: "El tamaño y la fuente que elijas acá se aplican a las dos líneas del título.",
+        resizable: true,
+      },
+      { field: "h1_accent", type: "text", label: "Título — segunda línea (destacada, cursiva)", fallback: "estrategias en acción.", maxChars: 50 },
       {
         field: "description",
         type: "longtext",
         label: "Bajada",
-        fallback: "Comunicados, lanzamientos y acciones de prensa gestionadas para empresas, instituciones y referentes que confían en nuestro trabajo. Un espacio abierto para periodistas, productores y aliados donde consultar novedades y material oficial en curso.",
+        fallback: "Comunicados, lanzamientos y convocatorias de las marcas e instituciones que acompaño. Si sos periodista, acá encontrás material y voceros.",
         maxChars: 400,
         resizable: true,
       },

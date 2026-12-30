@@ -11,7 +11,7 @@ import {
 import {
   campaignClientKey, groupCampaignsByClient, type CampaignClientGroup,
 } from "@/lib/campaign-clients"
-import { HeroWords, heroSatelliteDelay, useHeroSatellite } from "@/components/ui/hero-reveal"
+import { HeroWords, heroNextLineDelay, heroSatelliteDelay, useHeroSatellite } from "@/components/ui/hero-reveal"
 import { TextureOverlay } from "@/components/ui/texture-overlay"
 import { RichText } from "@/components/ui/RichText"
 import { fsStyle, type FieldScaleMap } from "@/lib/text-size"
@@ -23,7 +23,7 @@ import { hasHtmlTags, htmlToPlainText } from "@/lib/rich-text"
 type SectionContent = Record<string, string>
 
 function CampanaHero({ content: c, scales }: { content: SectionContent; scales?: FieldScaleMap }) {
-  const satellite = useHeroSatellite(heroSatelliteDelay(c.h1))
+  const satellite = useHeroSatellite(heroSatelliteDelay(c.h1_pre, c.h1_accent))
 
   return (
     <section
@@ -36,13 +36,15 @@ function CampanaHero({ content: c, scales }: { content: SectionContent; scales?:
         style={{ padding: "0 clamp(20px, 5vw, 64px)" }}
       >
         <div className="flex flex-col">
-          <motion.p
-            {...satellite(0)}
-            className="font-mono uppercase"
-            {...fsStyle(scales?.["hero.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.15em", color: "var(--color-bordo)", marginBottom: 14 }, "hero.eyebrow")}
-          >
-            {c.eyebrow}
-          </motion.p>
+          {c.eyebrow?.trim() ? (
+            <motion.p
+              {...satellite(0)}
+              className="font-mono uppercase"
+              {...fsStyle(scales?.["hero.eyebrow"], { fontSize: "var(--fs-eyebrow)", letterSpacing: "0.15em", color: "var(--color-bordo)", marginBottom: 14 }, "hero.eyebrow")}
+            >
+              {c.eyebrow}
+            </motion.p>
+          ) : null}
 
           <motion.div
             {...satellite(0.05)}
@@ -50,8 +52,8 @@ function CampanaHero({ content: c, scales }: { content: SectionContent; scales?:
           />
 
           <h1
-            aria-label={c.h1}
-            {...fsStyle(scales?.["hero.h1"], {
+            aria-label={`${c.h1_pre} ${c.h1_accent}`}
+            {...fsStyle(scales?.["hero.h1_pre"], {
               margin:     0,
               fontFamily: "var(--font-playfair-display), serif",
               fontSize:   "var(--fs-h1)",
@@ -59,9 +61,17 @@ function CampanaHero({ content: c, scales }: { content: SectionContent; scales?:
               color:      "var(--color-negro-bordo)",
               lineHeight: "var(--lh-snug)",
               letterSpacing: "-0.01em",
-            }, "hero.h1")}
+            }, "hero.h1_pre")}
           >
-            <HeroWords text={c.h1} as="span" ariaHidden style={{ display: "block" }} />
+            <HeroWords text={c.h1_pre} as="span" ariaHidden style={{ display: "block" }} />{" "}
+            <HeroWords
+              text={c.h1_accent}
+              as="em"
+              ariaHidden
+              delay={heroNextLineDelay(c.h1_pre)}
+              className="italic"
+              style={{ display: "block", color: "var(--color-bordo)" }}
+            />
           </h1>
 
           <motion.div {...satellite(0.15)}>
@@ -517,7 +527,7 @@ function CampanaGrid({ campaigns }: { campaigns: Campaign[] }) {
                 estado={c.status}
                 fecha={c.date}
                 descripcion={hasHtmlTags(c.description) ? htmlToPlainText(c.description) : c.description}
-                href={`/campanas/${c.slug}`}
+                href={`/sala-de-prensa/${c.slug}`}
                 featuredImage={featuredImage}
                 priority={i === 0}
                 // Escalonado por columna (fila de 3 en escritorio).

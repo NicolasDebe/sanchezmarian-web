@@ -4,5 +4,5 @@ import { AdminEditPage } from "@/components/admin/edit-page"
 export const dynamic = "force-dynamic"
 
 export default function EditMisValoresPage() {
-  return <AdminEditPage page="mis_valores" title="Mis valores" schema={MIS_VALORES_SECTIONS} />
+  return <AdminEditPage page="mis_valores" title="Detrás de la estrategia" schema={MIS_VALORES_SECTIONS} />
 }

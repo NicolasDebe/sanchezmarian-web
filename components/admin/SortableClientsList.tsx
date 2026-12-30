@@ -2,7 +2,7 @@
 
 /**
  * Lista vertical de clientes de /admin/clippings con drag & drop para
- * reordenar — coherente con la estética editorial de /casos-de-exito (lista
+ * reordenar — coherente con la estética editorial de /en-los-medios (lista
  * plana, no grid de cards). Auto-save al soltar (optimistic UI con revert +
  * toast). Cada fila navega a /admin/clippings/{slug} excepto el handle, que es
  * exclusivamente dragueable.
